@@ -7,9 +7,12 @@ import { Processes } from "./pages/Processes";
 import { Startup } from "./pages/Startup";
 import { StoragePage } from "./pages/StoragePage";
 import { DebloatPage } from "./pages/DebloatPage";
+import { AuditLogPage } from "./pages/AuditLogPage";
 import { AsaoWidget } from "./components/widget/AsaoWidget";
 import { WidgetSettings } from "./components/widget/WidgetSettings";
 import { NyraChat } from "./pages/NyraChat";
+import { AuthPage } from "./pages/AuthPage";
+import { useAuthStore } from "./stores/auth-store";
 import { useProcessStore } from "./stores/process-store";
 import { useStorageStore } from "./stores/storage-store";
 import type { AppRoute } from "./types/process";
@@ -36,6 +39,12 @@ function App() {
   const setRoute = useProcessStore((s) => s.setRoute);
   const selectProcess = useProcessStore((s) => s.selectProcess);
   const initializeMonitoring = useProcessStore((s) => s.initializeMonitoring);
+  const signedIn = useAuthStore((s) => s.session !== null);
+  const verifySession = useAuthStore((s) => s.verifySession);
+
+  useEffect(() => {
+    if (!isWidgetWindow) void verifySession();
+  }, [isWidgetWindow, verifySession]);
 
   // Transparent background override for the frameless widget window
   useEffect(() => {
@@ -130,6 +139,10 @@ function App() {
     return <AsaoWidget />;
   }
 
+  if (!signedIn) {
+    return <AuthPage />;
+  }
+
   return (
     <AppShell>
       {currentRoute === "dashboard" && <Dashboard />}
@@ -137,6 +150,7 @@ function App() {
       {currentRoute === "startup" && <Startup />}
       {currentRoute === "storage" && <StoragePage />}
       {currentRoute === "debloat" && <DebloatPage />}
+      {currentRoute === "audit" && <AuditLogPage />}
       {currentRoute === "settings" && <WidgetSettings />}
       {currentRoute === "assistant" && <NyraChat />}
     </AppShell>

@@ -1,6 +1,9 @@
 pub mod analyzer;
 pub mod apps;
+pub mod auth;
+pub mod audit;
 pub mod bloat;
+pub mod bridge;
 pub mod collector;
 pub mod commands;
 pub mod db;
@@ -11,6 +14,8 @@ pub mod tray;
 
 use tauri::{Emitter, Manager, WindowEvent};
 
+use commands::audit::{audit_list, audit_restore};
+use commands::auth::{auth_restore_session, auth_sign_in, auth_sign_out, auth_sign_up};
 use commands::cache::{cache_clear, cache_get_latest, cache_get_run, cache_list_runs};
 use commands::process::{get_processes, start_monitoring, stop_monitoring};
 use commands::startup::{
@@ -36,6 +41,7 @@ use commands::storage::{
 };
 use commands::system::{
     get_battery_status, get_categorized_recommendations, get_full_snapshot, get_settings, get_system_metrics,
+    get_system_temperatures,
     get_widget_update, get_widget_visibility, hide_widget, open_main_window,
     show_widget, toggle_widget, update_settings, window_close, window_minimize,
     window_toggle_maximize,
@@ -56,34 +62,8 @@ pub fn run() {
         .setup(move |app| {
             let handle = app.handle().clone();
 
-            // Local bridge used only by the Python agent's get_info tool.
-            let bridge_state = monitoring_state.clone();
-            std::thread::spawn(move || {
-                let Ok(server) = tiny_http::Server::http("127.0.0.1:8766") else {
-                    eprintln!("Nyra Rust tool bridge could not bind 127.0.0.1:8766");
-                    return;
-                };
-                for request in server.incoming_requests() {
-                    let allowed = request.method() == &tiny_http::Method::Get
-                        && request.url() == "/get_info";
-                    if !allowed {
-                        let _ = request.respond(tiny_http::Response::empty(404));
-                        continue;
-                    }
-                    let result = bridge_state.engine.lock()
-                        .map_err(|_| "Failed to acquire system analyzer lock".to_string())
-                        .and_then(|mut engine| engine.get_latest_or_collect())
-                        .map(|snapshot| serde_json::json!({ "metrics": snapshot.metrics, "processes": snapshot.processes }));
-                    let (status, body) = match result {
-                        Ok(data) => (tiny_http::StatusCode(200), data.to_string()),
-                        Err(error) => (tiny_http::StatusCode(500), error),
-                    };
-                    let response = tiny_http::Response::from_string(body)
-                        .with_status_code(status)
-                        .with_header(tiny_http::Header::from_bytes("Content-Type", "application/json").unwrap());
-                    let _ = request.respond(response);
-                }
-            });
+            // Authenticated local tool bridge for Nyra, the Python LangGraph agent.
+            bridge::start(handle.clone());
 
             // 0. Open the SQLite scan cache (scans still work without it)
             match handle
@@ -93,9 +73,10 @@ pub fn run() {
                 .and_then(|dir| db::Database::open(&dir.join("asao.db")))
             {
                 Ok(database) => {
+                    db::audit_log::install(db::AuditLog::new(database.clone()));
                     let _ = monitoring_state.scan_cache.set(db::ScanCache::new(database));
                 }
-                Err(e) => eprintln!("Scan cache disabled: {}", e),
+                Err(e) => eprintln!("Scan cache and audit log disabled: {}", e),
             }
 
             // 1. Load persisted settings
@@ -177,9 +158,14 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            auth_sign_up,
+            auth_sign_in,
+            auth_restore_session,
+            auth_sign_out,
             get_processes,
             get_system_metrics,
             get_battery_status,
+            get_system_temperatures,
             get_full_snapshot,
             get_categorized_recommendations,
             get_widget_update,
@@ -240,7 +226,9 @@ pub fn run() {
             cache_get_latest,
             cache_get_run,
             cache_list_runs,
-            cache_clear
+            cache_clear,
+            audit_list,
+            audit_restore
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
