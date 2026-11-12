@@ -379,21 +379,25 @@ class DuplicateArgs(BaseModel):
     extensions: list[str] = Field(default_factory=list)
     kinds: list[FileKind] = Field(default_factory=list)
     max_groups: int = 30
+    confirm_large: bool = Field(
+        False,
+        description="Also read files over 64 MB completely. Off by default: large files are matched by size plus their start, middle and end, and reported as unverified. Turn on only when the user wants those confirmed, for example before deleting.",
+    )
 
 
 @nyra_tool(
     name="get_duplicate_files",
-    description="Find files with identical contents (same size and SHA-256) in a folder tree. In each group the first file is the oldest, usually the original.",
+    description="Find files with identical contents in a folder tree (same size and BLAKE3 hash). Files over 64 MB are matched by size plus a sample of their start, middle and end, so those groups are marked verified=false (very likely identical); call again with confirm_large=true to read them completely. In each group the first file is the oldest, usually the original.",
     args=DuplicateArgs,
     label=lambda a: f"Looking for duplicate files in {a.root}",
 )
 async def get_duplicate_files(a: DuplicateArgs, call: Call) -> Result:
     r = await call.bridge(
         "fs.duplicates",
-        {"root": a.root, "minSize": a.min_size_kb * 1024, "extensions": a.extensions, "kinds": list(a.kinds), "maxGroups": clamp(a.max_groups, 30, 1, 200)},
+        {"root": a.root, "minSize": a.min_size_kb * 1024, "extensions": a.extensions, "kinds": list(a.kinds), "maxGroups": clamp(a.max_groups, 30, 1, 200), "confirmLarge": a.confirm_large},
     )
     groups = [
-        {"size": human_bytes(g["size"]), "copies": g["count"], "wasted": human_bytes(g["wastedBytes"]), "keep": g["files"][0]["path"], "duplicates": [f["path"] for f in g["files"][1:]]}
+        {"size": human_bytes(g["size"]), "copies": g["count"], "wasted": human_bytes(g["wastedBytes"]), "keep": g["files"][0]["path"], "duplicates": [f["path"] for f in g["files"][1:]], "verified": g["verified"]}
         for g in r["groups"]
     ]
     data = {
@@ -402,6 +406,8 @@ async def get_duplicate_files(a: DuplicateArgs, call: Call) -> Result:
         "extraCopies": r["duplicateFiles"],
         "reclaimable": human_bytes(r["reclaimableBytes"]),
         "groups": groups,
+        "unverifiedGroups": r["unverifiedGroups"] or None,
+        "unverifiedNote": "Large files matched by size and sampled start/middle/end only. Call again with confirm_large=true before deleting any of them." if r["unverifiedGroups"] else None,
         "filesCompared": r["filesScanned"],
         "incomplete": "Stopped at the time limit; results cover part of the folder." if r["truncated"] else None,
     }

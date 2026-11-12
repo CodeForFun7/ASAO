@@ -1,4 +1,4 @@
-//! System tools used by the Nyra agent (the Python LangGraph service in `src-python`).
+//! System tools used by the Cal agent (the Python LangGraph service in `src-python`).
 //!
 //! The agent reaches these through the local tool bridge (`crate::bridge`), not through
 //! `invoke`. They work on arbitrary paths chosen in conversation, so every one of them is
@@ -8,12 +8,14 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
+use rayon::prelude::*;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::analyzer::storage_analyzer::{classify_storage_item, StorageCategory, StorageImportance};
@@ -1019,6 +1021,9 @@ pub struct DuplicateRequest {
     pub extensions: Vec<String>,
     pub kinds: Vec<String>,
     pub max_groups: Option<u32>,
+    /// Also read large files completely. Without it, files over LARGE_FILE_BYTES are matched by
+    /// size plus a sample of their start, middle and end, and reported as unverified.
+    pub confirm_large: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1028,6 +1033,8 @@ pub struct DuplicateGroup {
     pub size: u64,
     pub count: u64,
     pub wasted_bytes: u64,
+    /// 	rue when whole files were compared; alse when only samples matched (large files).
+    pub verified: bool,
     /// Oldest first: the first file is usually the original.
     pub files: Vec<AgentFileEntry>,
 }
@@ -1040,34 +1047,92 @@ pub struct DuplicateResult {
     pub total_groups: u64,
     pub duplicate_files: u64,
     pub reclaimable_bytes: u64,
+    pub unverified_groups: u64,
     pub files_scanned: u64,
     pub bytes_hashed: u64,
     pub truncated: bool,
     pub elapsed_ms: u64,
 }
 
-const PARTIAL_HASH_BYTES: u64 = 64 * 1024;
+/// Size of each sampled block (start, middle, end of a file).
+const SAMPLE_BYTES: u64 = 64 * 1024;
+/// Files above this are only sampled unless the caller asks to confirm them.
+const LARGE_FILE_BYTES: u64 = 64 * 1024 * 1024;
+const READ_BUF: u64 = 1 << 20;
 
-fn hash_file(path: &Path, limit: Option<u64>, hashed: &mut u64) -> Option<[u8; 32]> {
-    let mut f = fs::File::open(path).ok()?;
-    let mut hasher = Sha256::new();
-    let mut buf = vec![0u8; 1 << 20];
-    let mut remaining = limit.unwrap_or(u64::MAX);
+type Digest32 = [u8; 32];
+
+/// Feeds `len` bytes starting at `offset` into the hasher. `None` on I/O error or at the deadline.
+fn feed(
+    f: &mut fs::File,
+    offset: u64,
+    len: u64,
+    hasher: &mut blake3::Hasher,
+    buf: &mut [u8],
+    hashed: &AtomicU64,
+    deadline: Instant,
+) -> Option<()> {
+    f.seek(SeekFrom::Start(offset)).ok()?;
+    let mut remaining = len;
     while remaining > 0 {
+        if Instant::now() >= deadline {
+            return None;
+        }
         let want = (buf.len() as u64).min(remaining) as usize;
         let n = f.read(&mut buf[..want]).ok()?;
         if n == 0 {
             break;
         }
         hasher.update(&buf[..n]);
-        *hashed += n as u64;
+        hashed.fetch_add(n as u64, Ordering::Relaxed);
         remaining -= n as u64;
     }
-    Some(hasher.finalize().into())
+    Some(())
+}
+
+/// BLAKE3 of the whole file when it is small, otherwise of its first, middle and last block.
+/// The flag is `true` when the digest covers the entire file.
+fn sample_hash(path: &Path, size: u64, hashed: &AtomicU64, deadline: Instant) -> Option<(Digest32, bool)> {
+    let mut f = fs::File::open(path).ok()?;
+    let mut hasher = blake3::Hasher::new();
+    let complete = size <= SAMPLE_BYTES * 3;
+    let cap = size.min(if complete { READ_BUF } else { SAMPLE_BYTES }).max(1);
+    let mut buf = vec![0u8; cap as usize];
+    if complete {
+        feed(&mut f, 0, size, &mut hasher, &mut buf, hashed, deadline)?;
+    } else {
+        let middle = size / 2 - SAMPLE_BYTES / 2;
+        feed(&mut f, 0, SAMPLE_BYTES, &mut hasher, &mut buf, hashed, deadline)?;
+        feed(&mut f, middle, SAMPLE_BYTES, &mut hasher, &mut buf, hashed, deadline)?;
+        feed(&mut f, size - SAMPLE_BYTES, SAMPLE_BYTES, &mut hasher, &mut buf, hashed, deadline)?;
+    }
+    Some((*hasher.finalize().as_bytes(), complete))
+}
+
+/// BLAKE3 of the entire file.
+fn full_hash(path: &Path, size: u64, hashed: &AtomicU64, deadline: Instant) -> Option<Digest32> {
+    let mut f = fs::File::open(path).ok()?;
+    let mut hasher = blake3::Hasher::new();
+    let mut buf = vec![0u8; size.min(READ_BUF).max(1) as usize];
+    feed(&mut f, 0, size, &mut hasher, &mut buf, hashed, deadline)?;
+    Some(*hasher.finalize().as_bytes())
 }
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{:02x}", b)).collect()
+}
+
+fn make_group(size: u64, digest: Digest32, mut files: Vec<AgentFileEntry>, verified: bool) -> DuplicateGroup {
+    files.sort_by(|a, b| a.created_ms.unwrap_or(u64::MAX).cmp(&b.created_ms.unwrap_or(u64::MAX)));
+    let count = files.len() as u64;
+    DuplicateGroup {
+        hash: hex(&digest[..8]),
+        size,
+        count,
+        wasted_bytes: size * (count - 1),
+        verified,
+        files,
+    }
 }
 
 #[tauri::command]
@@ -1094,7 +1159,7 @@ pub async fn agent_find_duplicates(
         let kinds: HashSet<String> = request.kinds.iter().map(|k| k.trim().to_lowercase()).collect();
         let root_display = normalize_win_path(&root);
 
-        // 1. Group candidate files by size.
+        // 1. Group candidate files by size. A file with a unique size cannot have a duplicate.
         let mut by_size: HashMap<u64, Vec<AgentFileEntry>> = HashMap::new();
         let mut files_scanned = 0u64;
         let stats = walk(&root, u32::MAX, 3_000_000, deadline, |e| {
@@ -1113,79 +1178,105 @@ pub async fn agent_find_duplicates(
             by_size.entry(e.size).or_default().push(e.to_entry());
             Visit::Continue
         });
-        let mut truncated = stats.truncated;
 
-        let mut sizes: Vec<u64> = by_size.iter().filter(|(_, v)| v.len() > 1).map(|(s, _)| *s).collect();
-        sizes.sort_unstable_by(|a, b| b.cmp(a));
-        let candidates: u64 = sizes.iter().map(|s| by_size[s].len() as u64).sum();
-        progress.send(0, format!("{} files share a size with another file. Comparing contents...", candidates));
+        let mut candidates: Vec<(u64, AgentFileEntry)> = Vec::new();
+        for (size, files) in by_size {
+            if files.len() > 1 {
+                candidates.extend(files.into_iter().map(|f| (size, f)));
+            }
+        }
+        candidates.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+        let candidate_count = candidates.len() as u64;
+        progress.send(0, format!("{} files share a size with another file. Comparing contents...", candidate_count));
 
-        // 2. Compare first 64 KB, then the whole file.
-        let mut groups: Vec<DuplicateGroup> = Vec::new();
-        let mut hashed = 0u64;
-        let mut compared = 0u64;
-        for size in sizes {
-            if Instant::now() >= deadline {
-                truncated = true;
-                break;
+        let progress = Mutex::new(progress);
+        let hashed = AtomicU64::new(0);
+        let truncated = AtomicBool::new(stats.truncated);
+        let note_progress = |processed: u64, message: &dyn Fn() -> String| {
+            if let Ok(mut p) = progress.try_lock() {
+                p.tick(processed, || message());
             }
-            let files = by_size.remove(&size).unwrap_or_default();
-            let mut partial: HashMap<[u8; 32], Vec<AgentFileEntry>> = HashMap::new();
-            for f in files {
-                compared += 1;
-                if let Some(h) = hash_file(Path::new(&f.path), Some(PARTIAL_HASH_BYTES), &mut hashed) {
-                    partial.entry(h).or_default().push(f);
+        };
+
+        // 2. Hash every candidate in parallel: the whole file if small, else start + middle + end.
+        let compared = AtomicU64::new(0);
+        let sampled: Vec<(u64, Digest32, bool, AgentFileEntry)> = candidates
+            .into_par_iter()
+            .filter_map(|(size, f)| {
+                if Instant::now() >= deadline {
+                    truncated.store(true, Ordering::Relaxed);
+                    return None;
                 }
-            }
-            for (ph, same_start) in partial {
-                if same_start.len() < 2 {
-                    continue;
-                }
-                let mut full: HashMap<[u8; 32], Vec<AgentFileEntry>> = HashMap::new();
-                if size <= PARTIAL_HASH_BYTES {
-                    full.insert(ph, same_start);
-                } else {
-                    for f in same_start {
+                let hashed_ok = sample_hash(Path::new(&f.path), size, &hashed, deadline);
+                let n = compared.fetch_add(1, Ordering::Relaxed) + 1;
+                note_progress(n, &|| format!("Compared {} of {} files", n, candidate_count));
+                match hashed_ok {
+                    Some((digest, complete)) => Some((size, digest, complete, f)),
+                    None => {
                         if Instant::now() >= deadline {
-                            truncated = true;
-                            break;
+                            truncated.store(true, Ordering::Relaxed);
                         }
-                        if let Some(h) = hash_file(Path::new(&f.path), None, &mut hashed) {
-                            full.entry(h).or_default().push(f);
-                        }
+                        None
                     }
                 }
-                for (h, mut same) in full {
-                    if same.len() < 2 {
-                        continue;
-                    }
-                    same.sort_by(|a, b| {
-                        a.created_ms.unwrap_or(u64::MAX).cmp(&b.created_ms.unwrap_or(u64::MAX))
-                    });
-                    let count = same.len() as u64;
-                    groups.push(DuplicateGroup {
-                        hash: hex(&h[..8]),
-                        size,
-                        count,
-                        wasted_bytes: size * (count - 1),
-                        files: same,
-                    });
-                }
+            })
+            .collect();
+
+        let mut by_sample: HashMap<(u64, Digest32), (bool, Vec<AgentFileEntry>)> = HashMap::new();
+        for (size, digest, complete, f) in sampled {
+            by_sample.entry((size, digest)).or_insert_with(|| (complete, Vec::new())).1.push(f);
+        }
+
+        // 3. Matching samples: finished groups, unverified large groups, or files to read fully.
+        let mut groups: Vec<DuplicateGroup> = Vec::new();
+        let mut to_verify: Vec<(u64, AgentFileEntry)> = Vec::new();
+        for ((size, digest), (complete, files)) in by_sample {
+            if files.len() < 2 {
+                continue;
             }
-            progress.tick(compared, || {
-                format!(
-                    "Compared {} of {} files, {} duplicate groups found",
-                    compared,
-                    candidates,
-                    groups.len()
-                )
-            });
+            if complete {
+                groups.push(make_group(size, digest, files, true));
+            } else if size >= LARGE_FILE_BYTES && !request.confirm_large {
+                groups.push(make_group(size, digest, files, false));
+            } else {
+                to_verify.extend(files.into_iter().map(|f| (size, f)));
+            }
+        }
+
+        // 4. Read the remaining files completely, in parallel.
+        let verify_count = to_verify.len() as u64;
+        let confirmed = AtomicU64::new(0);
+        let full: Vec<(u64, Digest32, AgentFileEntry)> = to_verify
+            .into_par_iter()
+            .filter_map(|(size, f)| {
+                if Instant::now() >= deadline {
+                    truncated.store(true, Ordering::Relaxed);
+                    return None;
+                }
+                let digest = full_hash(Path::new(&f.path), size, &hashed, deadline);
+                let n = confirmed.fetch_add(1, Ordering::Relaxed) + 1;
+                note_progress(n, &|| format!("Confirmed {} of {} files by reading them fully", n, verify_count));
+                if digest.is_none() && Instant::now() >= deadline {
+                    truncated.store(true, Ordering::Relaxed);
+                }
+                digest.map(|d| (size, d, f))
+            })
+            .collect();
+        let mut by_full: HashMap<(u64, Digest32), Vec<AgentFileEntry>> = HashMap::new();
+        for (size, digest, f) in full {
+            by_full.entry((size, digest)).or_default().push(f);
+        }
+        for ((size, digest), files) in by_full {
+            if files.len() >= 2 {
+                groups.push(make_group(size, digest, files, true));
+            }
         }
 
         groups.sort_by(|a, b| b.wasted_bytes.cmp(&a.wasted_bytes));
         let total_groups = groups.len() as u64;
         let duplicate_files = groups.iter().map(|g| g.count - 1).sum();
         let reclaimable_bytes = groups.iter().map(|g| g.wasted_bytes).sum();
+        let unverified_groups = groups.iter().filter(|g| !g.verified).count() as u64;
         groups.truncate(request.max_groups.unwrap_or(50).clamp(1, 500) as usize);
 
         Ok(DuplicateResult {
@@ -1194,16 +1285,16 @@ pub async fn agent_find_duplicates(
             total_groups,
             duplicate_files,
             reclaimable_bytes,
+            unverified_groups,
             files_scanned,
-            bytes_hashed: hashed,
-            truncated,
+            bytes_hashed: hashed.load(Ordering::Relaxed),
+            truncated: truncated.load(Ordering::Relaxed),
             elapsed_ms: started.elapsed().as_millis() as u64,
         })
     })
     .await
     .map_err(|e| format!("Duplicate search thread error: {}", e))?
 }
-
 // ---------------------------------------------------------------------------
 // Temporary files
 // ---------------------------------------------------------------------------
