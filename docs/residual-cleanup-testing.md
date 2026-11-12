@@ -10,8 +10,8 @@ pnpm install
 pnpm tauri dev
 ```
 
-`pnpm tauri dev` also starts the optional Nyra Python service. If Python or its packages are
-missing, the launcher stops. Either install them (see the README) or run the app without Nyra:
+`pnpm tauri dev` also starts the optional Cal Python service. If Python or its packages are
+missing, the launcher stops. Either install them (see the README) or run the app without Cal:
 
 ```powershell
 pnpm tauri dev --config '{\"build\":{\"beforeDevCommand\":\"pnpm dev\"}}'

@@ -33,7 +33,7 @@ function buildPrompt(request: string, fields: Field[]): string {
   return `${request}\n${NO_CHANGES}\n\nDetails from ASAO:\n${lines.join("\n")}`;
 }
 
-/** Queues `prompt` as a new Nyra conversation and opens the chat page. */
+/** Queues `prompt` as a new Cal conversation and opens the chat page. */
 export function askNyra(prompt: string): void {
   useNyraStore.getState().queuePrompt(prompt);
   useProcessStore.getState().setRoute("assistant");

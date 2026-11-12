@@ -1,4 +1,4 @@
-//! Local tool bridge for Nyra, the Python LangGraph agent in `src-python/chatbot`.
+//! Local tool bridge for Cal, the Python LangGraph agent in `src-python/chatbot`.
 //!
 //! The agent performs every system operation by calling `POST /tool/<name>` on
 //! 127.0.0.1 with a JSON body. Each request runs on its own thread, so the agent's
@@ -61,7 +61,7 @@ pub fn start(app: AppHandle) {
         }
     }
     let Some((server, port)) = bound else {
-        eprintln!("Nyra tool bridge could not bind any port from {}", FIRST_PORT);
+        eprintln!("Cal tool bridge could not bind any port from {}", FIRST_PORT);
         return;
     };
 
@@ -70,10 +70,10 @@ pub fn start(app: AppHandle) {
             let _ = std::fs::create_dir_all(&dir);
             let info = json!({ "port": port, "token": token, "pid": std::process::id() });
             if let Err(e) = std::fs::write(dir.join("nyra-bridge.json"), info.to_string()) {
-                eprintln!("Nyra tool bridge could not write its discovery file: {}", e);
+                eprintln!("Cal tool bridge could not write its discovery file: {}", e);
             }
         }
-        Err(e) => eprintln!("Nyra tool bridge has no app data folder: {}", e),
+        Err(e) => eprintln!("Cal tool bridge has no app data folder: {}", e),
     }
 
     std::thread::spawn(move || {

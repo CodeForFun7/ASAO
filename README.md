@@ -5,7 +5,7 @@ disk usage, then surfaces plain-language suggestions about what is slowing the
 PC down. It is built as a Tauri v2 app: a native Rust backend does all the
 system inspection and scoring, a React 19 frontend renders two windows (the
 main dashboard and a small always-on-top companion widget), and an optional
-local Python service powers an in-app chat assistant ("Nyra").
+local Python service powers an in-app chat assistant ("Cal").
 
 This document is the map for anyone extending or modifying ASAO. It describes
 the real, current behavior of the code — not the aspirational version in
@@ -54,7 +54,7 @@ ASAO/
 │   ├── services/                Thin typed wrappers over Tauri invoke/listen
 │   └── types/                   Shared TS types mirroring the Rust payloads
 │
-├── src-python/              Nyra agent service (FastAPI + LangGraph)
+├── src-python/              Cal agent service (FastAPI + LangGraph)
 │   └── chatbot/
 │       ├── main.py            API: streamed chat (SSE), confirmations, stop, conversations
 │       ├── graph.py           Orchestrator + 4 specialist agents (LangGraph)
@@ -82,7 +82,7 @@ Three background threads run for the lifetime of the app:
 | --- | --- | --- |
 | Telemetry loop | 1 s | Collect + analyze processes, emit events to both windows, keep the widget topmost |
 | Recommendation refresh | 30 s | Re-run the PowerShell startup scan, recompute startup/storage suggestions |
-| Nyra tool bridge (`bridge.rs`) | on request | Authenticated `POST /tool/<name>` on 127.0.0.1 (port 8766+) for the Nyra agent; one thread per request |
+| Cal tool bridge (`bridge.rs`) | on request | Authenticated `POST /tool/<name>` on 127.0.0.1 (port 8766+) for the Cal agent; one thread per request |
 
 Any Tauri command that reads the snapshot (`get_full_snapshot`,
 `get_processes`, etc.) reuses the cached result if it is under 750 ms old, so
@@ -199,8 +199,8 @@ show/hide the widget, open the main window, open Settings, or quit. The
 Settings page covers theme, start-with-Windows, widget enable/opacity/position,
 launch-on-startup, always-on-top, show-recommendations, and notifications.
 
-### Nyra agent
-Nyra is a LangGraph agent in `src-python/chatbot` that manages the PC through
+### Cal agent
+Cal is a LangGraph agent in `src-python/chatbot` that manages the PC through
 natural language.
 
 - **Agents.** An orchestrator handles simple requests with tools directly. For
@@ -267,7 +267,7 @@ not started in production builds.
    `getBootPerformanceSummary` each trigger a full PowerShell scan), and every
    open REC modal polls `get_categorized_recommendations` every 10 seconds
    even while closed.
-6. **The Nyra agent service is dev-only.** Nothing starts the Python service
+6. **The Cal agent service is dev-only.** Nothing starts the Python service
    in a release build yet.
 7. **Dead code:** `AIInsight.tsx`, `ProcessAttention.tsx`,
    `services/process-analysis.ts`, and the SQLite schema in `db/mod.rs` are
@@ -284,7 +284,7 @@ not started in production builds.
 ### Prerequisites
 - Rust toolchain (stable) + `cargo`
 - Node.js + `pnpm`
-- Python 3.12 (only needed for the Nyra chat feature)
+- Python 3.12 (only needed for the Cal chat feature)
 - Windows 10/11 — ASAO is Windows-only; most collectors are gated on
   `#[cfg(target_os = "windows")]` and no-op elsewhere
 
@@ -293,7 +293,7 @@ not started in production builds.
 pnpm install
 ```
 
-### Optional: enable the Nyra chat backend (development only)
+### Optional: enable the Cal chat backend (development only)
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -303,9 +303,9 @@ pip install -r src-python\requirements.txt
 exists, otherwise it falls back to `python` on `PATH`. At launch the Rust app
 starts the tool bridge on the first free port from `127.0.0.1:8766`. It writes
 the port and a random per-launch token to `%APPDATA%\com.asao.app\nyra-bridge.json`.
-The Python service reads that file, so ASAO must be running for Nyra's tools
+The Python service reads that file, so ASAO must be running for Cal's tools
 to work. Add an OpenAI API key (and optionally a model or an OpenAI-compatible
-endpoint) from Nyra's settings
+endpoint) from Cal's settings
 button — it is stored in frontend `localStorage` and sent to the local Python
 API with every chat request. **Do not reuse this storage approach on a
 shared-device or production build.**
@@ -315,7 +315,7 @@ shared-device or production build.**
 pnpm tauri dev
 ```
 This runs `node scripts/dev.mjs`, which starts Vite and (if the venv/deps are
-present) the Nyra FastAPI service side by side.
+present) the Cal FastAPI service side by side.
 
 ### Build a release binary
 ```powershell

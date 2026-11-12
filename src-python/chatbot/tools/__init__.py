@@ -1,4 +1,4 @@
-"""Every tool Nyra can call, grouped by area.
+"""Every tool Cal can call, grouped by area.
 
 Each tool is a LangChain StructuredTool that reaches the system through the Rust bridge.
 Add a tool by declaring it with `nyra_tool` in the matching module and listing it there.

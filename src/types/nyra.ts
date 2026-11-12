@@ -1,4 +1,4 @@
-// Mirrors the Nyra agent service (src-python/chatbot/main.py, run_context.py).
+// Mirrors the Cal agent service (src-python/chatbot/main.py, run_context.py).
 
 export type ActivityStatus = "running" | "waiting" | "done" | "error" | "denied" | "cancelled";
 

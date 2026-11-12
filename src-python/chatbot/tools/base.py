@@ -1,4 +1,4 @@
-"""How Nyra tools are declared.
+"""How Cal tools are declared.
 
 A tool is an async function `fn(args, call) -> Result`, wrapped by `nyra_tool` into a
 LangChain StructuredTool. The wrapper:

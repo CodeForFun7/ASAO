@@ -40,7 +40,7 @@ interface NyraState {
   service: "unknown" | "online" | "offline";
   bridge: boolean;
   error: string;
-  /** A message queued by "Ask Nyra" buttons. The chat page sends it once it is mounted. */
+  /** A message queued by "Ask Cal" buttons. The chat page sends it once it is mounted. */
   pendingPrompt: string | null;
 
   /** Starts a fresh conversation and queues `prompt` for the chat page to send. */
@@ -178,7 +178,7 @@ export const useNyraStore = create<NyraState>((set, get) => ({
     const state = get();
     if (!content || state.live) return;
     if (!state.settings.apiKey) {
-      set({ error: "Add an API key in Nyra settings first." });
+      set({ error: "Add an API key in Cal settings first." });
       return;
     }
     const controller = new AbortController();

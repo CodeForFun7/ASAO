@@ -167,7 +167,7 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Row 3: battery + Nyra */}
+        {/* Row 3: battery + Cal */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 shrink-0">
           <div className="lg:col-span-8">
             <BatteryStatusCard metrics={systemMetrics} />

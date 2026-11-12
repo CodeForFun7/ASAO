@@ -62,7 +62,7 @@ pub fn run() {
         .setup(move |app| {
             let handle = app.handle().clone();
 
-            // Authenticated local tool bridge for Nyra, the Python LangGraph agent.
+            // Authenticated local tool bridge for Cal, the Python LangGraph agent.
             bridge::start(handle.clone());
 
             // 0. Open the SQLite scan cache (scans still work without it)

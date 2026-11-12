@@ -215,7 +215,7 @@ async def get_folder_details(a: PathArgs, call: Call) -> Result:
 
 @nyra_tool(
     name="get_file_details",
-    description="Details of one file or folder: size (folders measured recursively), dates, attributes, storage category and importance, ASAO's explanation, and whether Nyra is allowed to delete it.",
+    description="Details of one file or folder: size (folders measured recursively), dates, attributes, storage category and importance, ASAO's explanation, and whether Cal is allowed to delete it.",
     args=PathArgs,
     label=lambda a: f"Inspecting {a.path}",
 )

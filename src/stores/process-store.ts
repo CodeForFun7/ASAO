@@ -68,7 +68,7 @@ interface ProcessStoreState {
 }
 
 export const useProcessStore = create<ProcessStoreState>((set, get) => ({
-  currentRoute: "dashboard",
+  currentRoute: "assistant",
   setRoute: (route) => set({ currentRoute: route }),
 
   processes: [],
