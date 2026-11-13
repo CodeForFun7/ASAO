@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowUp, RefreshCw, Settings2, Sparkles, Square } from "lucide-react";
+import { AlertTriangle, ArrowUp, RefreshCw, Settings2, Square } from "lucide-react";
 import { ActivityFeed } from "../components/nyra/ActivityFeed";
 import { ConversationList } from "../components/nyra/ConversationList";
 import { Markdown } from "../components/nyra/Markdown";
@@ -25,6 +25,26 @@ export const NyraChat: React.FC = () => {
     void s.init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // An "Ask Cal" button queued a message: send it once the page is up.
+  // Without an API key, or while another run is active, leave it in the composer instead.
+  useEffect(() => {
+    if (!s.pendingPrompt) return;
+    const store = useNyraStore.getState();
+    const prompt = store.takePendingPrompt();
+    if (!prompt) return;
+    if (!store.settings.apiKey) {
+      setDraft(prompt);
+      setShowSettings(true);
+      return;
+    }
+    if (store.live) {
+      setDraft(prompt);
+      return;
+    }
+    stickToBottom.current = true;
+    void store.send(prompt);
+  }, [s.pendingPrompt]);
 
   const busy = s.live !== null;
   const liveHere = s.liveMessage && (s.live?.conversationId ?? null) === s.activeId ? s.liveMessage : null;
@@ -69,10 +89,9 @@ export const NyraChat: React.FC = () => {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-12 shrink-0 px-5 flex items-center justify-between border-b border-lunar-border/70">
+        <header className="h-12 shrink-0 px-5 flex items-center justify-between border-b border-lunar-text/15 bg-lunar-surface-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="w-4 h-4 text-lunar-ai shrink-0" />
-            <span className="text-sm font-medium text-lunar-white truncate">{active?.title ?? "Nyra"}</span>
+            <span className="text-sm font-medium text-lunar-white truncate">{active?.title ?? "Cal"}</span>
           </div>
           <div className="flex items-center gap-3">
             <ServiceStatus service={s.service} bridge={s.bridge} onRetry={() => void s.checkHealth().then(s.refreshConversations)} />
@@ -80,8 +99,8 @@ export const NyraChat: React.FC = () => {
               type="button"
               onClick={() => setShowSettings(true)}
               className="w-8 h-8 flex items-center justify-center rounded-md text-lunar-text-sec hover:bg-lunar-surface-2"
-              title="Nyra settings"
-              aria-label="Nyra settings"
+              title="Cal settings"
+              aria-label="Cal settings"
             >
               <Settings2 className="w-4 h-4" />
             </button>
@@ -92,7 +111,7 @@ export const NyraChat: React.FC = () => {
           <div className="mx-5 mt-3 flex items-start gap-2 rounded-lg border border-lunar-warning/40 bg-lunar-warning/5 px-3 py-2 text-xs text-lunar-text-sec">
             <AlertTriangle className="w-3.5 h-3.5 text-lunar-warning mt-0.5 shrink-0" />
             <span>
-              Nyra's agent service is not running. It starts with <code className="font-mono">pnpm tauri dev</code>; you can also run{" "}
+              Cal's agent service is not running. It starts with <code className="font-mono">pnpm tauri dev</code>; you can also run{" "}
               <code className="font-mono">python -m uvicorn chatbot.main:app --port 18743</code> from <code className="font-mono">src-python</code>.
             </span>
           </div>
@@ -108,15 +127,12 @@ export const NyraChat: React.FC = () => {
         >
           {shown.length === 0 && !s.loadingConversation ? (
             <div className="min-h-full flex flex-col items-center justify-center px-6 py-10">
-              <div className="w-full max-w-[720px]">
+              <div className="w-full max-w-[820px] rounded-3xl bg-lunar-elevated p-8">
                 <div className="flex items-center gap-3 mb-7">
-                  <div className="w-9 h-9 rounded-xl border border-lunar-border bg-lunar-surface-2 flex items-center justify-center">
-                    <Sparkles className="w-4 h-4 text-lunar-ai" />
-                  </div>
                   <div>
                     <h1 className="text-lg font-medium tracking-tight text-lunar-white">What should I take care of?</h1>
                     <p className="text-xs text-lunar-muted mt-0.5">
-                      Nyra inspects, cleans and optimises this PC. You approve every change.
+                      Cal inspects, cleans and optimises this PC. You approve every change.
                     </p>
                   </div>
                 </div>
@@ -127,7 +143,7 @@ export const NyraChat: React.FC = () => {
                       key={sg.title}
                       type="button"
                       onClick={() => setDraft(sg.title)}
-                      className="text-left rounded-xl border border-lunar-border/80 bg-lunar-surface/60 hover:bg-lunar-surface-2 px-3.5 py-3 transition-colors"
+                      className="text-left rounded-xl border border-lunar-text/10 bg-lunar-text/[0.05] hover:bg-lunar-text/10 px-3.5 py-3 transition-colors"
                     >
                       <span className="block text-xs font-medium text-lunar-text">{sg.title}</span>
                       <span className="block text-[11px] leading-relaxed text-lunar-muted mt-1">{sg.detail}</span>
@@ -141,7 +157,7 @@ export const NyraChat: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="max-w-[760px] mx-auto px-6 py-8 space-y-7">
+            <div className="max-w-[880px] mx-auto px-6 py-8 space-y-7">
               {s.loadingConversation && <p className="text-xs text-lunar-muted">Loading conversation…</p>}
               {shown.map((m) => (
                 <MessageView
@@ -158,10 +174,10 @@ export const NyraChat: React.FC = () => {
 
         {shown.length > 0 && (
           <div className="px-6 pb-5 pt-2">
-            <div className="max-w-[760px] mx-auto">
+            <div className="max-w-[880px] mx-auto">
               <Composer draft={draft} setDraft={setDraft} onSend={send} onStop={() => void s.stop()} onKeyDown={onKeyDown} busy={busy} />
               <p className="text-center text-[10px] text-lunar-muted mt-2">
-                Nyra can make mistakes. Check each confirmation before you approve it.
+                Cal can make mistakes. Check each confirmation before you approve it.
               </p>
             </div>
           </div>
@@ -184,7 +200,7 @@ const ServiceStatus: React.FC<{ service: string; bridge: boolean; onRetry: () =>
       type="button"
       onClick={onRetry}
       className="flex items-center gap-1.5 text-[11px] text-lunar-text-sec hover:text-lunar-white"
-      title={ok ? "Nyra and ASAO are connected" : "Check again"}
+      title={ok ? "Cal and ASAO are connected" : "Check again"}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${ok ? "bg-lunar-healthy" : service === "unknown" ? "bg-lunar-muted" : "bg-lunar-warning"}`} />
       {text}
@@ -210,10 +226,7 @@ const MessageView: React.FC<{
   const status = message.run?.status;
   return (
     <article className="flex gap-3">
-      <div className="w-7 h-7 shrink-0 rounded-lg flex items-center justify-center bg-lunar-surface-2 border border-lunar-border">
-        <Sparkles className="w-3.5 h-3.5 text-lunar-ai" />
-      </div>
-      <div className="flex-1 min-w-0 space-y-3 pt-0.5">
+      <div className="flex-1 min-w-0 space-y-3 rounded-2xl rounded-tl-md bg-lunar-elevated px-4 py-3">
         {message.run && <ActivityFeed run={message.run} live={live} onConfirm={onConfirm} />}
         {message.content && <Markdown text={message.content} />}
         {live && message.content && <span className="inline-block w-1.5 h-4 bg-lunar-ai/70 animate-pulse align-middle" />}
@@ -234,18 +247,17 @@ interface ComposerProps {
 }
 
 const Composer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onStop, onKeyDown, busy }) => (
-  <div className="rounded-2xl border border-lunar-border bg-lunar-surface shadow-[0_8px_30px_rgba(0,0,0,0.16)] focus-within:border-lunar-muted/70 transition-colors">
+  <div className="flex items-center rounded-2xl border border-lunar-border bg-lunar-surface shadow-[0_8px_30px_rgba(0,0,0,0.16)] focus-within:border-lunar-muted/70 transition-colors">
     <textarea
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
       onKeyDown={onKeyDown}
-      placeholder={busy ? "Nyra is working… you can type your next message" : "Ask Nyra to check, clean or optimise your PC"}
-      rows={2}
-      aria-label="Message Nyra"
-      className="w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm leading-6 text-lunar-text placeholder:text-lunar-muted outline-none select-text"
+      placeholder={busy ? "Cal is working… you can type your next message" : "Ask Cal to check, clean or optimise your PC"}
+      rows={1}
+      aria-label="Message Cal"
+      className="flex-1 min-w-0 resize-none field-sizing-content max-h-40 bg-transparent px-4 py-3 text-sm leading-6 text-lunar-text placeholder:text-lunar-muted outline-none select-text"
     />
-    <div className="flex items-center justify-end gap-2 px-3 pb-2.5">
-      <span className="text-[10px] text-lunar-muted">Enter to send · Shift+Enter for new line</span>
+    <div className="flex items-center justify-end gap-2 pr-3 shrink-0">
       {busy ? (
         <button
           type="button"

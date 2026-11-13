@@ -1,12 +1,7 @@
-// Client for the Nyra agent service (Python, LangGraph) on 127.0.0.1:18743.
+// Client for the Cal agent service (Python, LangGraph) on 127.0.0.1:18743.
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import type {
-  ConversationRecord,
-  ConversationSummary,
-  NyraSettings,
-  StreamEvent,
-} from "../types/nyra";
+import type { ConversationRecord, ConversationSummary, NyraSettings, StreamEvent } from "../types/nyra";
 
 const BASE = "http://127.0.0.1:18743";
 const HEADERS = { "Content-Type": "application/json", "X-Nyra-Client": "asao" };
@@ -47,12 +42,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${BASE}${path}`, { ...init, headers: { ...HEADERS, ...(init?.headers ?? {}) } });
   } catch {
-    throw new Error("The Nyra agent service is not running. Start it with `pnpm tauri dev` (it runs on port 18743).");
+    throw new Error("The Cal agent service is not running. Start it with `pnpm tauri dev` (it runs on port 18743).");
   }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const detail = (payload as { detail?: unknown }).detail;
-    throw new Error(typeof detail === "string" ? detail : `Nyra request failed (${response.status}).`);
+    throw new Error(typeof detail === "string" ? detail : `Cal request failed (${response.status}).`);
   }
   return payload as T;
 }
@@ -112,7 +107,7 @@ export async function streamChat(
     });
   } catch (err) {
     if (signal.aborted) return;
-    throw new Error("The Nyra agent service is not running. Start it with `pnpm tauri dev` (it runs on port 18743).");
+    throw new Error("The Cal agent service is not running. Start it with `pnpm tauri dev` (it runs on port 18743).");
   }
   if (!response.ok || !response.body) {
     const payload = await response.json().catch(() => ({}));
@@ -121,8 +116,8 @@ export async function streamChat(
       typeof detail === "string"
         ? detail
         : Array.isArray(detail)
-          ? "Nyra rejected the request. Check the settings."
-          : `Nyra request failed (${response.status}).`
+          ? "Cal rejected the request. Check the settings."
+          : `Cal request failed (${response.status}).`
     );
   }
 

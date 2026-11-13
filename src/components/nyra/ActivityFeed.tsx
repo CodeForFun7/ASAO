@@ -14,6 +14,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
+import { Markdown } from "./Markdown";
 import type { ActivityNode, AgentRun, ConfirmationCard, PlanStep } from "../../types/nyra";
 
 interface ActivityFeedProps {
@@ -178,7 +179,7 @@ const NodeView: React.FC<{
     return (
       <div className="flex items-start gap-2 py-1 text-xs text-lunar-text-sec">
         <MessageSquareText className="w-3.5 h-3.5 mt-0.5 shrink-0 text-lunar-muted" />
-        <span className="leading-5 select-text">{node.label}</span>
+        <div className="min-w-0 flex-1"><Markdown text={node.label} compact /></div>
       </div>
     );
   }
@@ -211,7 +212,7 @@ const NodeView: React.FC<{
           </div>
           {active && lastProgress && <p className="text-[11px] text-lunar-text-sec mt-0.5 truncate">{lastProgress}</p>}
           {node.status === "waiting" && <p className="text-[11px] text-lunar-warning mt-0.5">Waiting for your answer</p>}
-          {!active && node.summary && <p className="text-[11px] text-lunar-text-sec mt-0.5 break-words">{node.summary}</p>}
+          {!active && node.summary && <div className="mt-0.5 break-words"><Markdown text={node.summary} compact /></div>}
           {node.error && <p className="text-[11px] text-lunar-critical mt-0.5 break-words">{node.error}</p>}
 
           {open && (

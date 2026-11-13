@@ -1,6 +1,6 @@
 import React from "react";
 
-// Small Markdown renderer for Nyra's answers: headings, paragraphs, lists, tables,
+// Small Markdown renderer for Cal's answers: headings, paragraphs, lists, tables,
 // block quotes, fenced code, inline code, bold, italic and links (shown as text).
 // It builds React elements, so model output can never inject HTML.
 
@@ -133,15 +133,15 @@ function inline(text: string): React.ReactNode[] {
   return out;
 }
 
-export const Markdown: React.FC<{ text: string }> = ({ text }) => {
+export const Markdown: React.FC<{ text: string; compact?: boolean }> = ({ text, compact }) => {
   const blocks = React.useMemo(() => parse(text), [text]);
   return (
-    <div className="space-y-3 text-sm leading-6 text-lunar-text select-text [&_*]:select-text">
+    <div className={`${compact ? "space-y-1.5 text-xs leading-5 text-lunar-text-sec" : "space-y-3 text-sm leading-6 text-lunar-text"} select-text [&_*]:select-text`}>
       {blocks.map((b, i) => {
         switch (b.kind) {
           case "heading":
             return (
-              <p key={i} className={`font-semibold text-lunar-white ${b.level <= 2 ? "text-[15px] pt-1" : "text-sm"}`}>
+              <p key={i} className={`font-semibold text-lunar-white ${b.level <= 2 ? "text-[15px] pt-1" : compact ? "text-xs" : "text-sm"}`}>
                 {inline(b.text)}
               </p>
             );
@@ -159,12 +159,12 @@ export const Markdown: React.FC<{ text: string }> = ({ text }) => {
           }
           case "table":
             return (
-              <div key={i} className="overflow-x-auto rounded-lg border border-lunar-border">
+              <div key={i} className="overflow-x-auto rounded-lg border border-lunar-text/15 bg-lunar-text/[0.07]">
                 <table className="w-full text-xs border-collapse">
-                  <thead className="bg-lunar-surface-2">
+                  <thead className="bg-lunar-text/10">
                     <tr>
                       {b.header.map((h, j) => (
-                        <th key={j} className="text-left font-medium text-lunar-text-sec px-3 py-2 border-b border-lunar-border">
+                        <th key={j} className="text-left font-medium text-lunar-text-sec px-3 py-2 border-b border-lunar-text/15">
                           {inline(h)}
                         </th>
                       ))}
@@ -172,7 +172,7 @@ export const Markdown: React.FC<{ text: string }> = ({ text }) => {
                   </thead>
                   <tbody>
                     {b.rows.map((row, r) => (
-                      <tr key={r} className="border-b border-lunar-border/60 last:border-0">
+                      <tr key={r} className="border-b border-lunar-text/10 last:border-0">
                         {row.map((cell, c) => (
                           <td key={c} className="px-3 py-1.5 align-top break-words">
                             {inline(cell)}

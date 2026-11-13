@@ -1,4 +1,4 @@
-"""Paths and defaults for the Nyra agent service."""
+"""Paths and defaults for the Cal agent service."""
 
 import os
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Nyra agent service (FastAPI on 127.0.0.1:18743).
+"""Cal agent service (FastAPI on 127.0.0.1:18743).
 
 Endpoints (all but /health need the `X-Nyra-Client: asao` header; a custom header forces a
 CORS preflight, so only the ASAO window can call them from a browser engine):
@@ -45,6 +45,11 @@ TASKS: dict[str, asyncio.Task[None]] = {}
 _saver: AsyncSqliteSaver | None = None
 
 
+async def forget_model_state(conversation_id: str) -> None:
+    if _saver is not None:
+        await _saver.adelete_thread(conversation_id)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     global _saver
@@ -62,7 +67,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             _saver = None
 
 
-app = FastAPI(title="Nyra agent", lifespan=lifespan)
+app = FastAPI(title="Cal agent", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:1420", "http://tauri.localhost", "https://tauri.localhost"],
@@ -123,13 +128,13 @@ class ChatRequest(BaseModel):
 
 def friendly_error(exc: BaseException) -> str:
     if isinstance(exc, openai.AuthenticationError):
-        return "The API key was rejected. Check it in Nyra settings."
+        return "The API key was rejected. Check it in Cal settings."
     if isinstance(exc, openai.RateLimitError):
         if "insufficient_quota" in str(exc):
             return "The API account has no remaining quota."
         return "The model provider is rate limiting requests. Try again in a moment."
     if isinstance(exc, openai.NotFoundError):
-        return "The model or endpoint was not found. Check the model name in Nyra settings."
+        return "The model or endpoint was not found. Check the model name in Cal settings."
     if isinstance(exc, openai.APIConnectionError):
         return "Could not reach the model provider. Check the internet connection."
     if isinstance(exc, openai.APIError):
@@ -138,7 +143,7 @@ def friendly_error(exc: BaseException) -> str:
         return str(exc)
     if isinstance(exc, GraphRecursionError):
         return "The request needed too many steps. Try splitting it into smaller requests."
-    return f"Nyra hit an unexpected error: {exc}"
+    return f"Cal hit an unexpected error: {exc}"
 
 
 async def execute(run: RunContext, settings: LlmSettings) -> None:
@@ -190,7 +195,7 @@ async def event_stream(run: RunContext, first: dict[str, Any]) -> AsyncIterator[
 async def chat_stream(body: ChatRequest) -> StreamingResponse:
     conversation_id = body.conversation_id or uuid.uuid4().hex
     if any(r.conversation_id == conversation_id for r in RUNS.values()):
-        raise HTTPException(status_code=409, detail="Nyra is still working on this conversation.")
+        raise HTTPException(status_code=409, detail="Cal is still working on this conversation.")
     text = body.message.strip()
     run = RunContext(conversation_id, text)
     user_message = {"id": uuid.uuid4().hex, "role": "user", "content": text, "createdAt": now_ms()}
@@ -285,6 +290,5 @@ async def delete_conversation(conversation_id: str) -> dict[str, Any]:
             if task:
                 task.cancel()
     await store.delete(conversation_id)
-    if _saver is not None:
-        await _saver.adelete_thread(conversation_id)
+    await forget_model_state(conversation_id)
     return {"ok": True}

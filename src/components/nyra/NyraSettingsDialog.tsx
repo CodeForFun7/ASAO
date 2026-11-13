@@ -17,10 +17,10 @@ export const NyraSettingsDialog: React.FC<Props> = ({ settings, onSave, onClose 
         className="w-full max-w-md rounded-2xl border border-lunar-border bg-lunar-surface p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-sm font-semibold text-lunar-white">Nyra settings</h2>
+        <h2 className="text-sm font-semibold text-lunar-white">Cal settings</h2>
         <p className="text-xs text-lunar-text-sec mt-1">
-          Nyra uses an OpenAI-compatible model. The key is stored in this app on this device and sent only to the local
-          Nyra service, which passes it to the model provider.
+          Cal uses an OpenAI-compatible model. The key is stored in this app on this device and sent only to the local
+          Cal service, which passes it to the model provider.
         </p>
         <label className="block mt-4 text-[11px] text-lunar-text-sec">
           API key

@@ -27,7 +27,7 @@ def _discovery() -> dict[str, Any]:
     try:
         mtime = path.stat().st_mtime
     except OSError as exc:
-        raise BridgeError("ASAO is not running, so Nyra cannot reach your system. Start ASAO and try again.") from exc
+        raise BridgeError("ASAO is not running, so Cal cannot reach your system. Start ASAO and try again.") from exc
     if _cached and _cached[0] == mtime:
         return _cached[1]
     try:

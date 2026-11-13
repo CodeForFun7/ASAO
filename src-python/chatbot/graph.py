@@ -1,4 +1,4 @@
-"""Nyra's LangGraph agents.
+"""Cal's LangGraph agents.
 
 Architecture
 - Orchestrator graph (checkpointed per conversation): an LLM node bound to every system
@@ -262,7 +262,7 @@ def delegate_tool(spec: Specialist, model: BaseChatModel) -> BaseTool:
     async def delegate(a: DelegateArgs, call: Call) -> Result:
         graph = build_agent_graph(model, spec.tools, spec.prompt, SPECIALIST_MAX_ROUNDS, stream_answer=False)
         run = current_run.get()
-        task = f"Task from Nyra:\n{a.task}"
+        task = f"Task from Cal:\n{a.task}"
         if run:
             task += f"\n\nThe user's request, for intent only:\n{run.user_request}"
         token = current_parent.set(call.activity_id)

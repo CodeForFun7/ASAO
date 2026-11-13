@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   CheckCircle2,
-  Sparkles,
   ArrowRight,
   FolderOpen,
   FileText,
@@ -145,7 +144,6 @@ export const StorageInsights: React.FC<StorageInsightsProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-lunar-ai" />
             <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-lunar-muted">
               ASAO Insight
             </h2>

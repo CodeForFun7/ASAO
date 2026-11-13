@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
 import type {
   ProcessAnalysis,
   ProcessInfo,
@@ -40,7 +40,6 @@ export const AIInsight: React.FC<AIInsightProps> = ({
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-lunar-ai" />
             <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-lunar-ai">
               Background Load &amp; Recommendations
             </h2>

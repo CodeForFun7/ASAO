@@ -8,6 +8,9 @@ Two layers live in the same SQLite file (`nyra.db` in ASAO's app data folder):
   trace (tools, agents, confirmations, plan), so past conversations can be reopened.
 """
 
+# Lazy annotations: inside ConversationStore, `list` is also a method name.
+from __future__ import annotations
+
 import json
 import time
 from pathlib import Path
@@ -32,6 +35,9 @@ CREATE TABLE IF NOT EXISTS nyra_messages (
     payload          TEXT    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_nyra_messages_seq ON nyra_messages (conversation_id, seq);
+-- Left behind by the removed account sync.
+DROP INDEX IF EXISTS idx_nyra_conversations_owner;
+DROP TABLE IF EXISTS nyra_deleted;
 """
 
 MAX_PAYLOAD_CHARS = 3_000_000
@@ -48,7 +54,8 @@ class ConversationStore:
 
     async def open(self) -> None:
         self.db = await aiosqlite.connect(self.path)
-        await self.db.execute("PRAGMA journal_mode = WAL")
+        # Closed at once: an open cursor would block the DROP TABLE in SCHEMA.
+        await (await self.db.execute("PRAGMA journal_mode = WAL")).close()
         await self.db.executescript(SCHEMA)
         await self.db.commit()
 

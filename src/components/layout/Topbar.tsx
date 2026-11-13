@@ -45,7 +45,7 @@ export const Topbar: React.FC = () => {
           void handleToggleMaximize();
         }
       }}
-      className="h-11 bg-lunar-surface backdrop-blur-xl border-b border-lunar-border pl-5 flex items-center justify-between shrink-0 select-none"
+      className="h-11 bg-lunar-elevated border-b border-lunar-text/15 pl-5 flex items-center justify-between shrink-0 select-none"
     >
       {/* Left: ASAO Brand */}
       <div
@@ -63,7 +63,7 @@ export const Topbar: React.FC = () => {
         <button
           type="button"
           onClick={() => void handleMinimize()}
-          className="h-full w-11 flex items-center justify-center text-lunar-text-sec hover:bg-lunar-surface-2 hover:text-lunar-white transition-colors cursor-pointer"
+          className="h-full w-11 flex items-center justify-center text-lunar-text-sec hover:bg-lunar-text/10 hover:text-lunar-white transition-colors cursor-pointer"
           title="Minimize"
         >
           <Minus className="w-3.5 h-3.5" />
@@ -72,7 +72,7 @@ export const Topbar: React.FC = () => {
         <button
           type="button"
           onClick={() => void handleToggleMaximize()}
-          className="h-full w-11 flex items-center justify-center text-lunar-text-sec hover:bg-lunar-surface-2 hover:text-lunar-white transition-colors cursor-pointer"
+          className="h-full w-11 flex items-center justify-center text-lunar-text-sec hover:bg-lunar-text/10 hover:text-lunar-white transition-colors cursor-pointer"
           title={isMaximized ? "Restore Down" : "Maximize"}
         >
           {isMaximized ? (
