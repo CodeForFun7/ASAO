@@ -88,7 +88,8 @@ export const NyraChat: React.FC = () => {
         onDelete={(id) => void s.removeConversation(id)}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Chat text is selectable so answers, paths and errors can be copied; buttons stay unselectable. */}
+      <div className="flex-1 min-w-0 flex flex-col select-text [&_*]:select-text [&_button]:select-none [&_button_*]:select-none">
         <header className="h-12 shrink-0 px-5 flex items-center justify-between border-b border-lunar-border bg-lunar-bg-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-sm font-medium text-lunar-white truncate">{active?.title ?? "Cal"}</span>
