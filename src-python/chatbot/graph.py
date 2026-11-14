@@ -28,7 +28,7 @@ from .config import ORCHESTRATOR_MAX_ROUNDS, SPECIALIST_MAX_ROUNDS
 from .formatting import shorten
 from .run_context import RunContext, current_parent, current_run
 from .state import ChatState
-from .tools import APP_TOOLS, LEFTOVER_TOOLS, PROCESS_TOOLS, STARTUP_TOOLS, STORAGE_TOOLS, ALL_TOOLS
+from .tools import ALL_TOOLS, APP_TOOLS, HISTORY_TOOLS, LEFTOVER_TOOLS, PROCESS_TOOLS, STARTUP_TOOLS, STORAGE_TOOLS
 from .tools import storage as storage_tools
 from .tools.base import Call, Result, nyra_tool
 
@@ -75,7 +75,7 @@ SPECIALISTS = [
         "delegate_to_process_startup_agent",
         "Running processes, system load, resource-heavy or suspicious background activity, ending processes, and apps that start with Windows (inspect, recommend, disable, enable).",
         prompts.PROCESS_STARTUP_PROMPT,
-        PROCESS_TOOLS + STARTUP_TOOLS,
+        PROCESS_TOOLS + STARTUP_TOOLS + HISTORY_TOOLS,
     ),
     Specialist(
         "storage",
@@ -83,7 +83,7 @@ SPECIALISTS = [
         "delegate_to_storage_agent",
         "Drive and folder analysis, large/duplicate/old files, file search by name, type, size and date, and removing files or folders.",
         prompts.STORAGE_PROMPT,
-        STORAGE_TOOLS,
+        STORAGE_TOOLS + HISTORY_TOOLS,
     ),
     Specialist(
         "apps",
@@ -91,7 +91,7 @@ SPECIALISTS = [
         "delegate_to_app_agent",
         "Unused and rarely used applications: last use, size, install location, and starting their removal.",
         prompts.APP_PROMPT,
-        APP_TOOLS + [storage_tools.get_file_details, storage_tools.get_folder_details],
+        APP_TOOLS + HISTORY_TOOLS + [storage_tools.get_file_details, storage_tools.get_folder_details],
     ),
     Specialist(
         "cleanup",
@@ -99,7 +99,10 @@ SPECIALISTS = [
         "delegate_to_cleanup_agent",
         "Leftovers of uninstalled apps, temporary files, caches, crash dumps and the Recycle Bin, and cleaning them.",
         prompts.CLEANUP_PROMPT,
-        LEFTOVER_TOOLS + storage_tools.TEMP_TOOLS + [storage_tools.get_file_details, storage_tools.remove_folder, storage_tools.remove_file],
+        LEFTOVER_TOOLS
+        + storage_tools.TEMP_TOOLS
+        + HISTORY_TOOLS
+        + [storage_tools.get_file_details, storage_tools.remove_folder, storage_tools.remove_file],
     ),
 ]
 

@@ -109,6 +109,20 @@ impl AuditLog {
         rows.map(|r| r.map(|s| s.entry).map_err(|e| e.to_string())).collect()
     }
 
+    /// Entries created in `[from_ms, to_ms]`, oldest first.
+    pub fn between(&self, from_ms: i64, to_ms: i64, limit: u32) -> Result<Vec<AuditEntry>, String> {
+        let conn = self.db.lock()?;
+        let mut stmt = conn
+            .prepare(&format!(
+                "SELECT {COLUMNS} FROM audit_log WHERE created_at BETWEEN ?1 AND ?2 ORDER BY id ASC LIMIT ?3"
+            ))
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![from_ms, to_ms, limit], from_row)
+            .map_err(|e| e.to_string())?;
+        rows.map(|r| r.map(|s| s.entry).map_err(|e| e.to_string())).collect()
+    }
+
     pub fn count(&self) -> Result<i64, String> {
         let conn = self.db.lock()?;
         conn.query_row("SELECT COUNT(*) FROM audit_log", [], |r| r.get(0))

@@ -24,7 +24,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Listener, Manager};
 
 use crate::commands::agent::{self, AgentProgress, DuplicateRequest, SearchFilesRequest, EVENT_AGENT_PROGRESS};
-use crate::commands::{apps, process, residual, startup, storage, system, AppMonitoringState};
+use crate::commands::{apps, history, process, residual, startup, storage, system, AppMonitoringState};
 
 const FIRST_PORT: u16 = 8766;
 const MAX_BODY_BYTES: u64 = 2 * 1024 * 1024;
@@ -376,6 +376,16 @@ fn dispatch(app: &AppHandle, name: &str, args: Value, op: Option<String>) -> Res
         "leftovers.clean" => {
             let a: PathsArgs = parse(args)?;
             to_value(block(residual::residual_clean(app.clone(), state(), a.paths, false, a.permanent))?)
+        }
+
+        // Scan history (saved Startup, Storage, Unused apps and Leftover runs)
+        "history.list" => {
+            let a: history::ListArgs = parse(args)?;
+            to_value(history::list(&state(), a)?)
+        }
+        "history.compare" => {
+            let a: history::CompareArgs = parse(args)?;
+            to_value(history::compare(&state(), a)?)
         }
 
         _ => Err(Failure::Unknown),
