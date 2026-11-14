@@ -32,7 +32,7 @@ export const BloatRow: React.FC<BloatRowProps> = ({ item, selected, open = false
       }}
       aria-pressed={open}
       className={`flex items-center gap-3 px-4 py-3 rounded-lg lunar-glass-card transition-colors cursor-pointer ${
-        open ? "border-lunar-white/50 bg-lunar-elevated/40" : "hover:border-lunar-text-sec/40"
+        open ? "border-lunar-accent/50 bg-lunar-accent-subtle" : "hover:border-lunar-text-sec/40"
       }`}
     >
       <div className="w-4 shrink-0">

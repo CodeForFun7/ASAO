@@ -59,7 +59,7 @@ function effects(items: BloatItem[]) {
 }
 
 const selectClass =
-  "h-8 px-2.5 rounded-lg bg-lunar-surface border border-lunar-border text-[11px] text-lunar-text focus:outline-none focus:border-lunar-text-sec cursor-pointer";
+  "h-8 px-2.5 rounded-lg bg-lunar-surface border border-lunar-border text-[11px] text-lunar-text focus:outline-none focus:border-lunar-accent cursor-pointer";
 
 export const DebloatPage: React.FC = () => {
   const phase = useBloatStore((s) => s.phase);
@@ -184,7 +184,7 @@ export const DebloatPage: React.FC = () => {
               }
               className={`inline-flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                 dryRun
-                  ? "bg-lunar-elevated text-lunar-white border-lunar-white/40"
+                  ? "bg-lunar-accent-subtle text-lunar-accent border-lunar-accent/50"
                   : "bg-lunar-surface text-lunar-text-sec border-lunar-border hover:text-lunar-white"
               }`}
             >
@@ -192,7 +192,7 @@ export const DebloatPage: React.FC = () => {
               <span>Preview only</span>
               <span
                 className={`w-7 h-4 rounded-full border relative transition-colors ${
-                  dryRun ? "bg-lunar-white border-lunar-white" : "bg-lunar-bg border-lunar-border"
+                  dryRun ? "bg-lunar-accent border-lunar-accent" : "bg-lunar-bg border-lunar-border"
                 }`}
               >
                 <span
@@ -237,7 +237,7 @@ export const DebloatPage: React.FC = () => {
             {applyProgress?.current ?? "Starting"}
             {!dryRun && " · An uninstaller's own window may appear. ASAO waits for it."}
           </div>
-          <div className="h-1.5 rounded-full bg-lunar-elevated overflow-hidden">
+          <div className="h-1.5 rounded-full bg-lunar-border overflow-hidden">
             {applyProgress && applyProgress.total > 0 ? (
               <div
                 className="h-full bg-lunar-white transition-all duration-300"
@@ -277,7 +277,7 @@ export const DebloatPage: React.FC = () => {
               <span>Cancel</span>
             </button>
           </div>
-          <div className="h-1.5 rounded-full bg-lunar-elevated overflow-hidden">
+          <div className="h-1.5 rounded-full bg-lunar-border overflow-hidden">
             {progress?.percent != null ? (
               <div className="h-full bg-lunar-white transition-all duration-300" style={{ width: `${progress.percent}%` }} />
             ) : (
@@ -358,7 +358,7 @@ export const DebloatPage: React.FC = () => {
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium border transition-colors ${
                   nothingPicked || busy
                     ? "bg-lunar-surface text-lunar-muted border-lunar-border cursor-not-allowed"
-                    : "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-text cursor-pointer"
+                    : "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-primary-hover cursor-pointer"
                 }`}
               >
                 {applying ? (
@@ -392,7 +392,7 @@ export const DebloatPage: React.FC = () => {
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                    tab === t.id ? "bg-lunar-elevated text-lunar-white" : "text-lunar-text-sec hover:text-lunar-white"
+                    tab === t.id ? "bg-lunar-accent-subtle text-lunar-accent" : "text-lunar-text-sec hover:text-lunar-white"
                   }`}
                 >
                   <span>{t.label}</span>
@@ -453,7 +453,7 @@ export const DebloatPage: React.FC = () => {
                       disabled={busy || count === 0}
                       onClick={() => applyPreset(p.name)}
                       title={tip}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border bg-lunar-bg hover:bg-lunar-elevated text-lunar-text border-lunar-border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border bg-lunar-bg hover:bg-lunar-hover text-lunar-text border-lunar-border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       <span>{label}</span>
                       <span className="font-mono text-[10px] text-lunar-muted">{count}</span>

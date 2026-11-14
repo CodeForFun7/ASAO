@@ -141,7 +141,7 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search processes by name, publisher, product, path..."
-          className="w-full h-9 pl-9 pr-8 bg-lunar-surface border border-lunar-border rounded-md text-xs text-lunar-text placeholder:text-lunar-muted focus:outline-none focus:border-lunar-text-sec transition-colors"
+          className="w-full h-9 pl-9 pr-8 bg-lunar-surface border border-lunar-border rounded-md text-xs text-lunar-text placeholder:text-lunar-muted focus:outline-none focus:border-lunar-accent transition-colors"
         />
         {searchQuery && (
           <button
@@ -160,7 +160,7 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
           <button
             type="button"
             onClick={onResetAll}
-            className="h-9 px-2.5 rounded-md bg-lunar-surface-2 hover:bg-lunar-elevated border border-lunar-border text-xs text-lunar-text-sec hover:text-lunar-white flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-9 px-2.5 rounded-md bg-lunar-surface-2 hover:bg-lunar-hover border border-lunar-border text-xs text-lunar-text-sec hover:text-lunar-white flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Clear all active filters"
           >
             <RotateCcw className="w-3 h-3" />
@@ -181,7 +181,7 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
             }}
             className={`h-9 px-3 rounded-md border text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer ${
               filterOpen || activeFilterCount > 0
-                ? "bg-lunar-elevated border-lunar-text-sec/50 text-lunar-white"
+                ? "bg-lunar-accent-subtle border-lunar-accent/50 text-lunar-accent"
                 : "bg-lunar-surface border-lunar-border text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-surface-2"
             }`}
           >
@@ -195,7 +195,7 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
           </button>
 
           {filterOpen && (
-            <div className="absolute right-0 mt-1.5 w-80 rounded-xl bg-lunar-surface border border-lunar-border shadow-2xl z-50 p-4 space-y-4 text-xs">
+            <div className="absolute right-0 mt-1.5 w-80 rounded-xl bg-lunar-elevated border border-lunar-border shadow-lg z-50 p-4 space-y-4 text-xs">
               {/* Category Checkboxes */}
               <div>
                 <div className="text-[10px] font-mono uppercase tracking-wider text-lunar-muted mb-2">
@@ -208,12 +208,12 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
                       <label
                         key={cat}
                         onClick={() => onToggleCategory(cat)}
-                        className="flex items-center gap-2 px-2 py-1 rounded hover:bg-lunar-surface-2 cursor-pointer"
+                        className="flex items-center gap-2 px-2 py-1 rounded hover:bg-lunar-border/70 cursor-pointer"
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded border flex items-center justify-center ${
                             checked
-                              ? "bg-lunar-white border-lunar-white text-lunar-bg"
+                              ? "bg-lunar-accent border-lunar-accent text-lunar-on-accent"
                               : "border-lunar-border bg-lunar-bg"
                           }`}
                         >
@@ -240,17 +240,17 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
                       <label
                         key={opt.id}
                         onClick={() => handleSelectMetric(opt.id)}
-                        className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-lunar-surface-2 cursor-pointer"
+                        className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-lunar-border/70 cursor-pointer"
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
                             selected
-                              ? "border-lunar-white"
+                              ? "border-lunar-accent"
                               : "border-lunar-border bg-lunar-bg"
                           }`}
                         >
                           {selected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-lunar-white" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-lunar-accent" />
                           )}
                         </span>
                         <span className="text-lunar-text text-[11px]">
@@ -274,12 +274,12 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
                       <label
                         key={st}
                         onClick={() => onToggleStatus(st)}
-                        className="flex items-center gap-2 px-2 py-1 rounded hover:bg-lunar-surface-2 cursor-pointer"
+                        className="flex items-center gap-2 px-2 py-1 rounded hover:bg-lunar-border/70 cursor-pointer"
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded border flex items-center justify-center ${
                             checked
-                              ? "bg-lunar-white border-lunar-white text-lunar-bg"
+                              ? "bg-lunar-accent border-lunar-accent text-lunar-on-accent"
                               : "border-lunar-border bg-lunar-bg"
                           }`}
                         >
@@ -316,7 +316,7 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
               !selectedMetric
                 ? "bg-lunar-surface/50 border-lunar-border/60 text-lunar-muted opacity-50 cursor-not-allowed"
                 : sortOpen
-                ? "bg-lunar-elevated border-lunar-text-sec/50 text-lunar-white cursor-pointer"
+                ? "bg-lunar-accent-subtle border-lunar-accent/50 text-lunar-accent cursor-pointer"
                 : "bg-lunar-surface border-lunar-border text-lunar-white hover:bg-lunar-surface-2 cursor-pointer"
             }`}
           >
@@ -333,14 +333,14 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
           </button>
 
           {sortOpen && selectedMetric && (
-            <div className="absolute right-0 mt-1.5 w-52 rounded-xl bg-lunar-surface border border-lunar-border shadow-2xl z-50 p-1.5 space-y-1 text-xs">
+            <div className="absolute right-0 mt-1.5 w-52 rounded-xl bg-lunar-elevated border border-lunar-border shadow-lg z-50 p-1.5 space-y-1 text-xs">
               <button
                 type="button"
                 onClick={() => handleSelectDirection("desc")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
                   sortDirection === "desc"
-                    ? "bg-lunar-elevated text-lunar-white font-medium"
-                    : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-surface-2"
+                    ? "bg-lunar-accent-subtle text-lunar-accent font-medium"
+                    : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-border/70"
                 }`}
               >
                 <span>Highest to Lowest</span>
@@ -353,8 +353,8 @@ export const ProcessFilters: React.FC<ProcessFiltersProps> = ({
                 onClick={() => handleSelectDirection("asc")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
                   sortDirection === "asc"
-                    ? "bg-lunar-elevated text-lunar-white font-medium"
-                    : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-surface-2"
+                    ? "bg-lunar-accent-subtle text-lunar-accent font-medium"
+                    : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-border/70"
                 }`}
               >
                 <span>Lowest to Highest</span>

@@ -174,7 +174,7 @@ export const Startup: React.FC = () => {
   if (loading && items.length === 0) {
     return (
       <div className="flex-1 p-6 flex flex-col items-center justify-center text-center">
-        <RefreshCw className="w-8 h-8 text-lunar-ai animate-spin mb-3 stroke-[1.5]" />
+        <RefreshCw className="w-8 h-8 text-lunar-accent animate-spin mb-3 stroke-[1.5]" />
         <h2 className="text-sm font-semibold text-lunar-white">
           Scanning Windows Startup Sources...
         </h2>

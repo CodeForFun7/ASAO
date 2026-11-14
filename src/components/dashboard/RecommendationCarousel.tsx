@@ -108,7 +108,7 @@ export const RecommendationCarousel: React.FC = () => {
     >
       <header className="flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Lightbulb className="w-3.5 h-3.5 text-lunar-ai shrink-0" />
+          <Lightbulb className="w-3.5 h-3.5 text-lunar-accent shrink-0" />
           <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-lunar-text-sec truncate">
             Recommendations
           </h2>
@@ -121,7 +121,7 @@ export const RecommendationCarousel: React.FC = () => {
             <button
               type="button"
               onClick={() => goTo(safeIndex - 1)}
-              className="p-1 rounded text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+              className="p-1 rounded text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
               aria-label="Previous recommendation"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export const RecommendationCarousel: React.FC = () => {
             <button
               type="button"
               onClick={() => goTo(safeIndex + 1)}
-              className="p-1 rounded text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+              className="p-1 rounded text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
               aria-label="Next recommendation"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -223,7 +223,7 @@ export const RecommendationCarousel: React.FC = () => {
                   aria-label={`Go to recommendation ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                     i === safeIndex
-                      ? "w-5 bg-lunar-white"
+                      ? "w-5 bg-lunar-accent"
                       : "w-1.5 bg-lunar-border hover:bg-lunar-muted"
                   }`}
                 />

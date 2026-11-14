@@ -57,7 +57,7 @@ export const LeftoverReportDialog: React.FC<LeftoverReportDialogProps> = ({ repo
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -122,7 +122,7 @@ export const LeftoverReportDialog: React.FC<LeftoverReportDialogProps> = ({ repo
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded text-xs font-medium bg-lunar-white text-lunar-bg border border-lunar-white hover:bg-lunar-text transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded text-xs font-medium bg-lunar-white text-lunar-bg border border-lunar-white hover:bg-lunar-primary-hover transition-colors cursor-pointer"
           >
             Done
           </button>

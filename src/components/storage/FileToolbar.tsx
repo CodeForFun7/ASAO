@@ -51,7 +51,7 @@ export const FileToolbar: React.FC<FileToolbarProps> = ({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search files, folders, extensions, paths..."
-          className="w-full h-8 pl-8 pr-7 bg-lunar-surface border border-lunar-border rounded text-xs text-lunar-text placeholder:text-lunar-muted focus:outline-none focus:border-lunar-white/40 transition-colors"
+          className="w-full h-8 pl-8 pr-7 bg-lunar-surface border border-lunar-border rounded text-xs text-lunar-text placeholder:text-lunar-muted focus:outline-none focus:border-lunar-accent transition-colors"
         />
         {isSearching && (
           <div className="w-3 h-3 rounded-full border border-lunar-border border-t-lunar-white animate-spin absolute right-7 top-1/2 -translate-y-1/2" />

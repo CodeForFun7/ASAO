@@ -48,7 +48,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                   onClick={() => onNavigate(seg.path)}
                   className={`px-1 py-0.5 rounded transition-colors cursor-pointer ${
                     isLast
-                      ? "text-lunar-white font-semibold bg-lunar-elevated/70"
+                      ? "text-lunar-accent font-semibold bg-lunar-accent-subtle"
                       : "text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-surface-2"
                   }`}
                 >

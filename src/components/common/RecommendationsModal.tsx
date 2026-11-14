@@ -112,7 +112,7 @@ export const RecButtonAndModal: React.FC<RecButtonAndModalProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="relative inline-flex items-center justify-center h-9 px-3.5 rounded-lg bg-lunar-elevated hover:bg-lunar-border text-xs font-semibold text-lunar-white border border-lunar-border/90 hover:border-lunar-white/40 transition-all cursor-pointer select-none shadow-sm shrink-0"
+        className="relative inline-flex items-center justify-center h-9 px-3.5 rounded-lg bg-lunar-elevated hover:bg-lunar-border text-xs font-semibold text-lunar-white border border-lunar-border/90 hover:border-lunar-accent/50 transition-all cursor-pointer select-none shadow-sm shrink-0"
         title={`View ${meta.title} (${count})`}
       >
         {/* Badge at Top-Left showing recommendation numbers in lunar-white */}
@@ -148,7 +148,7 @@ export const RecButtonAndModal: React.FC<RecButtonAndModalProps> = ({
                 <button
                   type="button"
                   onClick={() => void fetchRecommendations()}
-                  className="p-1.5 rounded-lg text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
                   title="Refresh Rust Engine Inference"
                 >
                   <RefreshCw
@@ -158,7 +158,7 @@ export const RecButtonAndModal: React.FC<RecButtonAndModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="p-1.5 rounded-lg text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
                   title="Close"
                 >
                   <X className="w-4 h-4" />
@@ -182,7 +182,7 @@ export const RecButtonAndModal: React.FC<RecButtonAndModalProps> = ({
                 activeRecommendations.map((rec) => (
                   <div
                     key={rec.id}
-                    className="p-4 rounded-xl bg-lunar-surface/90 hover:bg-lunar-elevated/60 border border-lunar-border transition-colors space-y-2.5"
+                    className="p-4 rounded-xl bg-lunar-surface/90 hover:bg-lunar-hover border border-lunar-border transition-colors space-y-2.5"
                   >
                     {/* Top Meta Row */}
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -232,7 +232,7 @@ export const RecButtonAndModal: React.FC<RecButtonAndModalProps> = ({
 
                     {/* Action Footer */}
                     <div className="pt-1 flex items-center justify-between gap-2 border-t border-lunar-border/50">
-                      <span className="text-[11px] text-lunar-ai font-medium">
+                      <span className="text-[11px] text-lunar-accent font-medium">
                         {rec.actionLabel || "Recommended optimization"}
                       </span>
 
@@ -320,7 +320,7 @@ export const RecButtonAndModal: React.FC<RecButtonAndModalProps> = ({
                                   onInspectStoragePath(rec.storagePath!);
                                   setIsOpen(false);
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lunar-surface hover:bg-lunar-elevated text-[11px] font-medium text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lunar-surface hover:bg-lunar-hover text-[11px] font-medium text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
                               >
                                 <ExternalLink className="w-3 h-3" />
                                 <span>Locate in ASAO</span>

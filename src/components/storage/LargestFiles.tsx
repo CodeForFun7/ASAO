@@ -59,7 +59,7 @@ export const LargestFiles: React.FC<LargestFilesProps> = ({
             onClick={() => onSortChange("size")}
             className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
               sortField === "size"
-                ? "bg-lunar-elevated text-lunar-white"
+                ? "bg-lunar-accent-subtle text-lunar-accent"
                 : "text-lunar-muted hover:text-lunar-text"
             }`}
           >
@@ -70,7 +70,7 @@ export const LargestFiles: React.FC<LargestFilesProps> = ({
             onClick={() => onSortChange("modified")}
             className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
               sortField === "modified"
-                ? "bg-lunar-elevated text-lunar-white"
+                ? "bg-lunar-accent-subtle text-lunar-accent"
                 : "text-lunar-muted hover:text-lunar-text"
             }`}
           >
@@ -81,7 +81,7 @@ export const LargestFiles: React.FC<LargestFilesProps> = ({
             onClick={() => onSortChange("accessed")}
             className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
               sortField === "accessed"
-                ? "bg-lunar-elevated text-lunar-white"
+                ? "bg-lunar-accent-subtle text-lunar-accent"
                 : "text-lunar-muted hover:text-lunar-text"
             }`}
           >
@@ -118,7 +118,7 @@ export const LargestFiles: React.FC<LargestFilesProps> = ({
                 onClick={() => onSelectFile(file)}
                 className={`grid grid-cols-12 items-center gap-2 px-4 py-2.5 text-xs transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-lunar-elevated text-lunar-white"
+                    ? "bg-lunar-accent-subtle text-lunar-accent"
                     : "hover:bg-lunar-surface-2/80 text-lunar-text"
                 }`}
                 title={file.path}

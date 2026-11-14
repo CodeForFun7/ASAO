@@ -137,7 +137,7 @@ const ActivityColumnChart: React.FC<ActivityColumnChartProps> = ({
           onClick();
         }
       }}
-      className="group flex flex-col min-h-0 min-w-0 h-full rounded-lg hover:bg-lunar-elevated/30 transition-colors cursor-pointer"
+      className="group flex flex-col min-h-0 min-w-0 h-full rounded-lg hover:bg-lunar-hover/50 transition-colors cursor-pointer"
     >
       <div className="flex items-center justify-between gap-2 mb-1 shrink-0">
         <span className="text-xs font-semibold text-lunar-text tracking-wide group-hover:text-lunar-white transition-colors">

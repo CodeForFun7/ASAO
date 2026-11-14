@@ -159,12 +159,12 @@ export const Markdown: React.FC<{ text: string; compact?: boolean }> = ({ text, 
           }
           case "table":
             return (
-              <div key={i} className="overflow-x-auto rounded-lg border border-lunar-text/15 bg-lunar-text/[0.07]">
+              <div key={i} className="overflow-x-auto rounded-lg border border-lunar-border bg-lunar-surface">
                 <table className="w-full text-xs border-collapse">
-                  <thead className="bg-lunar-text/10">
+                  <thead className="bg-lunar-surface-2">
                     <tr>
                       {b.header.map((h, j) => (
-                        <th key={j} className="text-left font-medium text-lunar-text-sec px-3 py-2 border-b border-lunar-text/15">
+                        <th key={j} className="text-left font-medium text-lunar-text-sec px-3 py-2 border-b border-lunar-border">
                           {inline(h)}
                         </th>
                       ))}
@@ -172,7 +172,7 @@ export const Markdown: React.FC<{ text: string; compact?: boolean }> = ({ text, 
                   </thead>
                   <tbody>
                     {b.rows.map((row, r) => (
-                      <tr key={r} className="border-b border-lunar-text/10 last:border-0">
+                      <tr key={r} className="border-b border-lunar-border last:border-0">
                         {row.map((cell, c) => (
                           <td key={c} className="px-3 py-1.5 align-top break-words">
                             {inline(cell)}

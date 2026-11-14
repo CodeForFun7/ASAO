@@ -10,11 +10,11 @@ interface Props {
 
 export const NyraSettingsDialog: React.FC<Props> = ({ settings, onSave, onClose }) => {
   const [draft, setDraft] = useState<NyraSettings>(settings);
-  const field = "mt-1 w-full rounded-lg border border-lunar-border bg-lunar-bg px-3 py-2 text-sm outline-none focus:border-lunar-muted";
+  const field = "mt-1 w-full rounded-lg border border-lunar-border bg-lunar-bg px-3 py-2 text-sm outline-none focus:border-lunar-accent";
   return (
     <div className="absolute inset-0 z-20 bg-black/50 flex items-center justify-center p-5" onClick={onClose}>
       <div
-        className="w-full max-w-md rounded-2xl border border-lunar-border bg-lunar-surface p-5 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-lunar-border bg-lunar-surface p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-sm font-semibold text-lunar-white">Cal settings</h2>
@@ -60,7 +60,7 @@ export const NyraSettingsDialog: React.FC<Props> = ({ settings, onSave, onClose 
             Remove key
           </button>
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-xs text-lunar-text-sec hover:bg-lunar-surface-2">
+            <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-xs text-lunar-text-sec hover:bg-lunar-hover">
               Cancel
             </button>
             <button

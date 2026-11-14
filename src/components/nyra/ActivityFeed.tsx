@@ -43,7 +43,7 @@ function useNow(active: boolean): number {
 const StatusIcon: React.FC<{ status: ActivityNode["status"] }> = ({ status }) => {
   switch (status) {
     case "running":
-      return <Loader2 className="w-3.5 h-3.5 animate-spin text-lunar-ai" />;
+      return <Loader2 className="w-3.5 h-3.5 animate-spin text-lunar-accent" />;
     case "waiting":
       return <Hand className="w-3.5 h-3.5 text-lunar-warning" />;
     case "done":
@@ -75,7 +75,7 @@ const PlanView: React.FC<{ plan: PlanStep[] }> = ({ plan }) => {
               {step.status === "done" ? (
                 <Check className="w-3.5 h-3.5 text-lunar-healthy" />
               ) : step.status === "in_progress" ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-lunar-ai" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-lunar-accent" />
               ) : step.status === "failed" ? (
                 <AlertTriangle className="w-3.5 h-3.5 text-lunar-critical" />
               ) : step.status === "skipped" ? (
@@ -139,7 +139,7 @@ const ConfirmationView: React.FC<{
               type="button"
               disabled={!onConfirm}
               onClick={() => onConfirm?.(node.id, card.id, false)}
-              className="rounded-lg px-3 py-1.5 text-xs text-lunar-text-sec hover:bg-lunar-surface-2 hover:text-lunar-white"
+              className="rounded-lg px-3 py-1.5 text-xs text-lunar-text-sec hover:bg-lunar-hover hover:text-lunar-white"
             >
               Cancel
             </button>
@@ -204,7 +204,7 @@ const NodeView: React.FC<{
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <KindIcon className={`w-3 h-3 shrink-0 translate-y-0.5 ${node.kind === "agent" ? "text-lunar-ai" : "text-lunar-muted"}`} />
+            <KindIcon className={`w-3 h-3 shrink-0 translate-y-0.5 ${node.kind === "agent" ? "text-lunar-accent" : "text-lunar-muted"}`} />
             <span className={`text-xs ${node.kind === "agent" ? "font-medium text-lunar-white" : "text-lunar-text"} break-words`}>
               {node.label}
             </span>
@@ -286,7 +286,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ run, live, onConfirm
   if (run.activities.length === 0 && run.plan.length === 0) {
     return live ? (
       <div className="flex items-center gap-2 text-xs text-lunar-text-sec">
-        <Loader2 className="w-3.5 h-3.5 animate-spin text-lunar-ai" /> Thinking…
+        <Loader2 className="w-3.5 h-3.5 animate-spin text-lunar-accent" /> Thinking…
       </div>
     ) : null;
   }
@@ -316,7 +316,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ run, live, onConfirm
           className="w-full flex items-center gap-2 px-3 py-2 text-left"
         >
           {live ? (
-            pending.length ? <Hand className="w-3.5 h-3.5 text-lunar-warning" /> : <CircleDot className="w-3.5 h-3.5 text-lunar-ai animate-pulse" />
+            pending.length ? <Hand className="w-3.5 h-3.5 text-lunar-warning" /> : <CircleDot className="w-3.5 h-3.5 text-lunar-accent animate-pulse" />
           ) : (
             <Check className="w-3.5 h-3.5 text-lunar-muted" />
           )}

@@ -207,7 +207,7 @@ export const StartupDetails: React.FC<StartupDetailsProps> = ({
             type="button"
             onClick={onClose}
             title="Close startup details (Esc)"
-            className="p-1 rounded hover:bg-lunar-elevated text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer shrink-0"
+            className="p-1 rounded hover:bg-lunar-hover text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -559,7 +559,7 @@ export const StartupDetails: React.FC<StartupDetailsProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-lg text-xs font-medium bg-lunar-surface-2 hover:bg-lunar-elevated text-lunar-white border border-lunar-border transition-colors cursor-pointer"
+              className="px-4 py-1.5 rounded-lg text-xs font-medium bg-lunar-surface-2 hover:bg-lunar-hover text-lunar-white border border-lunar-border transition-colors cursor-pointer"
             >
               Done
             </button>

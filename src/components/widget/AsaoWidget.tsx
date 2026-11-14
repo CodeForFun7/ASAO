@@ -57,7 +57,7 @@ export const AsaoWidget: React.FC = () => {
   const isLight = getEffectiveTheme(settings.theme || "dark") === "light";
   const bgRgba = isLight
     ? `rgba(255, 255, 255, ${opacityAlpha})`
-    : `rgba(14, 14, 14, ${opacityAlpha})`;
+    : `rgba(28, 28, 28, ${opacityAlpha})`;
   const condition = telemetry?.condition ?? "GOOD";
   const recommendationsList =
     telemetry?.recommendations && telemetry.recommendations.length > 0

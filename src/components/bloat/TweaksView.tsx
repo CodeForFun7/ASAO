@@ -13,7 +13,7 @@ interface TweaksViewProps {
 }
 
 const selectClass =
-  "h-8 px-2.5 rounded-lg bg-lunar-surface border border-lunar-border text-[11px] text-lunar-text focus:outline-none focus:border-lunar-text-sec cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
+  "h-8 px-2.5 rounded-lg bg-lunar-surface border border-lunar-border text-[11px] text-lunar-text focus:outline-none focus:border-lunar-accent cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
 
 const Badges: React.FC<{ needsAdmin: boolean; requiresReboot: boolean }> = ({ needsAdmin, requiresReboot }) => (
   <>

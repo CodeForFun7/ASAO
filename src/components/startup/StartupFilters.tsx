@@ -69,7 +69,7 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search startup items by name, publisher, path..."
-          className="w-full pl-9 pr-8 py-2 rounded-lg bg-lunar-surface-2 border border-lunar-border text-xs text-lunar-text placeholder:text-lunar-muted focus:outline-hidden focus:border-lunar-white/30 transition-colors"
+          className="w-full pl-9 pr-8 py-2 rounded-lg bg-lunar-surface-2 border border-lunar-border text-xs text-lunar-text placeholder:text-lunar-muted focus:outline-hidden focus:border-lunar-accent transition-colors"
         />
         {searchQuery && (
           <button
@@ -94,14 +94,14 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
             onClick={() => setFilterOpen((v) => !v)}
             className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
               activeFilterCount > 0
-                ? "bg-lunar-elevated border-lunar-white/30 text-lunar-white"
+                ? "bg-lunar-accent-subtle border-lunar-accent/50 text-lunar-accent"
                 : "bg-lunar-surface-2 border-lunar-border text-lunar-text-sec hover:text-lunar-text"
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filter</span>
             {activeFilterCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-lunar-white text-black font-mono text-[10px] flex items-center justify-center font-bold">
+              <span className="w-4 h-4 rounded-full bg-lunar-accent text-lunar-on-accent font-mono text-[10px] flex items-center justify-center font-bold">
                 {activeFilterCount}
               </span>
             )}
@@ -109,7 +109,7 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
 
           {/* Filter Popover Content */}
           {filterOpen && (
-            <div className="absolute right-0 mt-2 w-72 rounded-xl lunar-glass-card p-4 z-50 shadow-2xl space-y-4">
+            <div className="absolute right-0 mt-2 w-72 rounded-xl lunar-glass-card p-4 z-50 shadow-lg space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-lunar-border">
                 <span className="text-xs font-semibold text-lunar-white">
                   Filter Startup Entries
@@ -121,7 +121,7 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
                       onResetAll();
                       setFilterOpen(false);
                     }}
-                    className="text-[11px] text-lunar-ai hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] text-lunar-accent hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Reset</span>
@@ -149,7 +149,7 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
                       onClick={() => onImpactChange(opt.id)}
                       className={`px-2 py-1 rounded text-xs text-left transition-colors cursor-pointer flex items-center justify-between ${
                         impactFilter === opt.id
-                          ? "bg-lunar-elevated text-lunar-white border border-lunar-border"
+                          ? "bg-lunar-accent-subtle text-lunar-accent border border-lunar-border"
                           : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-surface-2"
                       }`}
                     >
@@ -182,7 +182,7 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
                       onClick={() => onRecommendationChange(opt.id)}
                       className={`w-full px-2 py-1 rounded text-xs text-left transition-colors cursor-pointer flex items-center justify-between ${
                         recommendationFilter === opt.id
-                          ? "bg-lunar-elevated text-lunar-white border border-lunar-border"
+                          ? "bg-lunar-accent-subtle text-lunar-accent border border-lunar-border"
                           : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-surface-2"
                       }`}
                     >
@@ -214,7 +214,7 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
                       onClick={() => onRunningChange(opt.id)}
                       className={`px-2 py-1 rounded text-xs text-center transition-colors cursor-pointer ${
                         runningFilter === opt.id
-                          ? "bg-lunar-elevated text-lunar-white border border-lunar-border font-medium"
+                          ? "bg-lunar-accent-subtle text-lunar-accent border border-lunar-border font-medium"
                           : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-surface-2"
                       }`}
                     >
@@ -232,7 +232,7 @@ export const StartupFilters: React.FC<StartupFiltersProps> = ({
           type="button"
           onClick={onOpenWprModal}
           title="Windows Performance Recorder & ETW Boot Tracing"
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-lunar-surface-2 hover:bg-lunar-elevated text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-lunar-surface-2 hover:bg-lunar-hover text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
         >
           <Activity className="w-3.5 h-3.5 text-lunar-white" />
           <span className="hidden sm:inline">WPR Trace</span>

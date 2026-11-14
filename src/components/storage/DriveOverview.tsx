@@ -78,7 +78,7 @@ export const DriveSelector: React.FC<DriveSelectorProps> = ({
             onClick={() => onSelectDrive(drv.drive)}
             className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 border ${
               isSelected
-                ? "bg-lunar-elevated text-lunar-white border-lunar-white/25"
+                ? "bg-lunar-accent-subtle text-lunar-accent border-lunar-accent/50"
                 : "bg-lunar-surface text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-surface-2 border-lunar-border"
             }`}
           >
@@ -160,7 +160,7 @@ export const DriveOverview: React.FC<DriveOverviewProps> = ({
               onClick={() => onSelectDrive(drv.drive)}
               className={`rounded-lg p-4 transition-all cursor-pointer border ${
                 isSelected
-                  ? "lunar-glass-card border-lunar-white/25"
+                  ? "lunar-glass-card border-lunar-accent/50"
                   : "bg-lunar-surface hover:bg-lunar-surface-2/90 border-lunar-border"
               }`}
             >

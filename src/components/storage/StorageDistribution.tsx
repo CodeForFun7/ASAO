@@ -164,7 +164,7 @@ export const StorageDistribution: React.FC<StorageDistributionProps> = ({
                   }
                   className={`w-full py-2 px-2.5 flex items-center gap-4 text-left rounded transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-lunar-elevated text-lunar-white"
+                      ? "bg-lunar-accent-subtle text-lunar-accent"
                       : "hover:bg-lunar-surface-2/80"
                   } ${isEmpty ? "opacity-50" : ""}`}
                 >

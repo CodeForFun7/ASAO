@@ -89,7 +89,7 @@ export const NyraChat: React.FC = () => {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-12 shrink-0 px-5 flex items-center justify-between border-b border-lunar-text/15 bg-lunar-surface-2">
+        <header className="h-12 shrink-0 px-5 flex items-center justify-between border-b border-lunar-border bg-lunar-bg-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-sm font-medium text-lunar-white truncate">{active?.title ?? "Cal"}</span>
           </div>
@@ -98,7 +98,7 @@ export const NyraChat: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="w-8 h-8 flex items-center justify-center rounded-md text-lunar-text-sec hover:bg-lunar-surface-2"
+              className="w-8 h-8 flex items-center justify-center rounded-md text-lunar-text-sec hover:bg-lunar-hover hover:text-lunar-text"
               title="Cal settings"
               aria-label="Cal settings"
             >
@@ -127,7 +127,7 @@ export const NyraChat: React.FC = () => {
         >
           {shown.length === 0 && !s.loadingConversation ? (
             <div className="min-h-full flex flex-col items-center justify-center px-6 py-10">
-              <div className="w-full max-w-[820px] rounded-3xl bg-lunar-elevated p-8">
+              <div className="w-full max-w-[820px] rounded-3xl bg-lunar-surface-2 border border-lunar-border p-8">
                 <div className="flex items-center gap-3 mb-7">
                   <div>
                     <h1 className="text-lg font-medium tracking-tight text-lunar-white">What should I take care of?</h1>
@@ -143,7 +143,7 @@ export const NyraChat: React.FC = () => {
                       key={sg.title}
                       type="button"
                       onClick={() => setDraft(sg.title)}
-                      className="text-left rounded-xl border border-lunar-text/10 bg-lunar-text/[0.05] hover:bg-lunar-text/10 px-3.5 py-3 transition-colors"
+                      className="text-left rounded-xl border border-lunar-border bg-lunar-surface hover:bg-lunar-hover hover:border-lunar-accent/40 px-3.5 py-3 transition-colors"
                     >
                       <span className="block text-xs font-medium text-lunar-text">{sg.title}</span>
                       <span className="block text-[11px] leading-relaxed text-lunar-muted mt-1">{sg.detail}</span>
@@ -217,7 +217,7 @@ const MessageView: React.FC<{
   if (message.role === "user") {
     return (
       <article className="flex justify-end">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-lunar-elevated px-4 py-2.5 text-sm leading-6 text-lunar-text whitespace-pre-wrap break-words select-text">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-lunar-accent-subtle px-4 py-2.5 text-sm leading-6 text-lunar-text whitespace-pre-wrap break-words select-text">
           {message.content}
         </div>
       </article>
@@ -226,10 +226,10 @@ const MessageView: React.FC<{
   const status = message.run?.status;
   return (
     <article className="flex gap-3">
-      <div className="flex-1 min-w-0 space-y-3 rounded-2xl rounded-tl-md bg-lunar-elevated px-4 py-3">
+      <div className="flex-1 min-w-0 space-y-3 rounded-2xl rounded-tl-md bg-lunar-bg-2 border border-lunar-border px-4 py-3">
         {message.run && <ActivityFeed run={message.run} live={live} onConfirm={onConfirm} />}
         {message.content && <Markdown text={message.content} />}
-        {live && message.content && <span className="inline-block w-1.5 h-4 bg-lunar-ai/70 animate-pulse align-middle" />}
+        {live && message.content && <span className="inline-block w-1.5 h-4 bg-lunar-accent/70 animate-pulse align-middle" />}
         {status === "cancelled" && <p className="text-[11px] text-lunar-muted">Stopped.</p>}
         {message.error && <p className="text-xs text-lunar-critical">{message.error}</p>}
       </div>
@@ -247,7 +247,7 @@ interface ComposerProps {
 }
 
 const Composer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onStop, onKeyDown, busy }) => (
-  <div className="flex items-center rounded-2xl border border-lunar-border bg-lunar-surface shadow-[0_8px_30px_rgba(0,0,0,0.16)] focus-within:border-lunar-muted/70 transition-colors">
+  <div className="flex items-center rounded-2xl border border-lunar-border bg-lunar-surface shadow-sm focus-within:border-lunar-accent transition-colors">
     <textarea
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
@@ -262,7 +262,7 @@ const Composer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onStop, on
         <button
           type="button"
           onClick={onStop}
-          className="w-7 h-7 rounded-lg flex items-center justify-center bg-lunar-elevated text-lunar-white hover:bg-lunar-surface-2"
+          className="w-7 h-7 rounded-lg flex items-center justify-center bg-lunar-hover text-lunar-white hover:bg-lunar-border"
           aria-label="Stop"
           title="Stop"
         >
@@ -273,7 +273,7 @@ const Composer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onStop, on
           type="button"
           onClick={onSend}
           disabled={!draft.trim()}
-          className="w-7 h-7 rounded-lg flex items-center justify-center bg-lunar-white text-lunar-bg hover:opacity-85 disabled:bg-lunar-elevated disabled:text-lunar-muted transition-colors"
+          className="w-7 h-7 rounded-lg flex items-center justify-center bg-lunar-white text-lunar-bg hover:opacity-85 disabled:bg-lunar-hover disabled:text-lunar-muted transition-colors"
           aria-label="Send message"
         >
           <ArrowUp className="w-4 h-4" />

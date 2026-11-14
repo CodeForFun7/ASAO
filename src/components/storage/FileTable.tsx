@@ -199,7 +199,7 @@ export const FileTable: React.FC<FileTableProps> = ({
                 }}
                 className={`grid grid-cols-12 items-center gap-3 px-4 py-2.5 text-xs transition-colors cursor-pointer group ${
                   isSelected
-                    ? "bg-lunar-elevated text-lunar-white"
+                    ? "bg-lunar-accent-subtle text-lunar-accent"
                     : "hover:bg-lunar-surface-2/80 text-lunar-text"
                 }`}
               >

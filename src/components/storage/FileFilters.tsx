@@ -77,7 +77,7 @@ export const FileFilters: React.FC<FileFiltersProps> = ({
         }
         className={`h-8 px-2.5 rounded border text-xs font-mono bg-lunar-surface focus:outline-none cursor-pointer transition-colors ${
           categoryFilter !== "ALL"
-            ? "border-lunar-white/30 text-lunar-white bg-lunar-elevated"
+            ? "border-lunar-accent/50 text-lunar-accent bg-lunar-accent-subtle"
             : "border-lunar-border text-lunar-text-sec hover:text-lunar-white"
         }`}
       >
@@ -96,7 +96,7 @@ export const FileFilters: React.FC<FileFiltersProps> = ({
         }
         className={`h-8 px-2.5 rounded border text-xs font-mono bg-lunar-surface focus:outline-none cursor-pointer transition-colors ${
           importanceFilter !== "ALL"
-            ? "border-lunar-white/30 text-lunar-white bg-lunar-elevated"
+            ? "border-lunar-accent/50 text-lunar-accent bg-lunar-accent-subtle"
             : "border-lunar-border text-lunar-text-sec hover:text-lunar-white"
         }`}
       >
@@ -113,7 +113,7 @@ export const FileFilters: React.FC<FileFiltersProps> = ({
         onChange={(e) => onTypeChange(e.target.value)}
         className={`h-8 px-2.5 rounded border text-xs font-mono bg-lunar-surface focus:outline-none cursor-pointer transition-colors ${
           typeFilter !== "ALL"
-            ? "border-lunar-white/30 text-lunar-white bg-lunar-elevated"
+            ? "border-lunar-accent/50 text-lunar-accent bg-lunar-accent-subtle"
             : "border-lunar-border text-lunar-text-sec hover:text-lunar-white"
         }`}
       >
@@ -151,7 +151,7 @@ export const FileFilters: React.FC<FileFiltersProps> = ({
           onClick={() =>
             onSortChange(sortField, sortDirection === "desc" ? "asc" : "desc")
           }
-          className="h-8 px-2 rounded-r border border-l-0 border-lunar-border bg-lunar-surface hover:bg-lunar-elevated text-lunar-text-sec hover:text-lunar-white text-[11px] font-mono flex items-center gap-1 cursor-pointer"
+          className="h-8 px-2 rounded-r border border-l-0 border-lunar-border bg-lunar-surface hover:bg-lunar-hover text-lunar-text-sec hover:text-lunar-white text-[11px] font-mono flex items-center gap-1 cursor-pointer"
           title={`Direction: ${
             sortDirection === "desc" ? "Descending" : "Ascending"
           }`}
@@ -165,7 +165,7 @@ export const FileFilters: React.FC<FileFiltersProps> = ({
         <button
           type="button"
           onClick={onResetAll}
-          className="h-8 px-2.5 rounded border border-lunar-border bg-lunar-surface hover:bg-lunar-elevated text-xs font-mono text-lunar-text-sec hover:text-lunar-white flex items-center gap-1.5 cursor-pointer"
+          className="h-8 px-2.5 rounded border border-lunar-border bg-lunar-surface hover:bg-lunar-hover text-xs font-mono text-lunar-text-sec hover:text-lunar-white flex items-center gap-1.5 cursor-pointer"
           title="Reset active filters"
         >
           <RotateCcw className="w-3 h-3" />

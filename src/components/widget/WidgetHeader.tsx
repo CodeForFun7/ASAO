@@ -39,21 +39,21 @@ export const WidgetHeader: React.FC = () => {
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="w-6 h-6 rounded flex items-center justify-center text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated/80 transition-colors cursor-pointer"
+            className="w-6 h-6 rounded flex items-center justify-center text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
             title="Widget Options"
           >
             <MoreHorizontal className="w-3.5 h-3.5" />
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-1 w-44 rounded-lg bg-lunar-surface border border-lunar-border shadow-2xl z-50 py-1 text-xs">
+            <div className="absolute right-0 mt-1 w-44 rounded-lg bg-lunar-elevated border border-lunar-border shadow-lg z-50 py-1 text-xs">
               <button
                 type="button"
                 onClick={() => {
                   void openMainWindow("dashboard");
                   setMenuOpen(false);
                 }}
-                className="w-full px-3 py-1.5 text-left flex items-center gap-2 text-lunar-text hover:bg-lunar-surface-2 cursor-pointer"
+                className="w-full px-3 py-1.5 text-left flex items-center gap-2 text-lunar-text hover:bg-lunar-border/70 cursor-pointer"
               >
                 <ExternalLink className="w-3 h-3 text-lunar-text-sec" />
                 <span>Open Asao</span>
@@ -65,7 +65,7 @@ export const WidgetHeader: React.FC = () => {
                   void openMainWindow("settings");
                   setMenuOpen(false);
                 }}
-                className="w-full px-3 py-1.5 text-left flex items-center gap-2 text-lunar-text hover:bg-lunar-surface-2 cursor-pointer"
+                className="w-full px-3 py-1.5 text-left flex items-center gap-2 text-lunar-text hover:bg-lunar-border/70 cursor-pointer"
               >
                 <Settings className="w-3 h-3 text-lunar-text-sec" />
                 <span>Widget Settings</span>
@@ -77,7 +77,7 @@ export const WidgetHeader: React.FC = () => {
         <button
           type="button"
           onClick={() => void hideWidget()}
-          className="w-6 h-6 rounded flex items-center justify-center text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated/80 transition-colors cursor-pointer"
+          className="w-6 h-6 rounded flex items-center justify-center text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
           title="Hide Widget (Asao stays running)"
         >
           <X className="w-3.5 h-3.5" />

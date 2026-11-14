@@ -40,11 +40,11 @@ export const AIInsight: React.FC<AIInsightProps> = ({
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-lunar-ai">
+            <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-lunar-accent">
               Background Load &amp; Recommendations
             </h2>
           </div>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-lunar-ai/10 text-lunar-ai border border-lunar-ai/25">
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-lunar-accent/10 text-lunar-accent border border-lunar-accent/25">
             {analysis ? `${(analysis.impact ?? "low").toUpperCase()} IMPACT` : "LOCAL ENGINE ACTIVE"}
           </span>
         </div>
@@ -64,7 +64,7 @@ export const AIInsight: React.FC<AIInsightProps> = ({
         {analysis ? (
           <div className="mt-3 p-3 rounded-lg lunar-glass-sub space-y-1.5 font-mono text-[11px]">
             <div className="text-lunar-text flex items-center gap-1.5">
-              <Terminal className="w-3 h-3 text-lunar-ai shrink-0" />
+              <Terminal className="w-3 h-3 text-lunar-accent shrink-0" />
               <span>Recommendation Engine Context</span>
             </div>
             <p className="text-lunar-text-sec leading-relaxed">

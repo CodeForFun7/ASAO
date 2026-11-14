@@ -148,7 +148,7 @@ export const LeftoverGroupCard: React.FC<LeftoverGroupCardProps> = ({
               key={f.id}
               className={`px-3.5 py-2.5 rounded-lg border flex items-start gap-3 transition-colors ${
                 isSelected(f.path)
-                  ? "bg-lunar-elevated border-lunar-text-sec/40"
+                  ? "bg-lunar-accent-subtle border-lunar-accent/50"
                   : "bg-lunar-surface border-lunar-border/80 hover:bg-lunar-surface-2"
               }`}
             >
@@ -215,7 +215,7 @@ export const LeftoverGroupCard: React.FC<LeftoverGroupCardProps> = ({
                   onClick={() => onIgnoreFolder(f.path)}
                   title="Don't show this folder again"
                   aria-label="Don't show this folder again"
-                  className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-lunar-surface hover:bg-lunar-elevated text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-lunar-surface hover:bg-lunar-hover text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <EyeOff className="w-3 h-3" />
                 </button>

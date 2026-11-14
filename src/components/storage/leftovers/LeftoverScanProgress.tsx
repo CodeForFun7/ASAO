@@ -64,7 +64,7 @@ export const LeftoverScanProgress: React.FC<LeftoverScanProgressProps> = ({ prog
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-lunar-surface hover:bg-lunar-elevated text-xs font-mono text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-lunar-surface hover:bg-lunar-hover text-xs font-mono text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
         >
           <XCircle className="w-3.5 h-3.5" />
           <span>Cancel</span>
