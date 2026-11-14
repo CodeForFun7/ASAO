@@ -3,6 +3,7 @@ pub mod apps;
 pub mod audit;
 pub mod bloat;
 pub mod cache;
+pub mod history;
 pub mod process;
 pub mod recycle_bin;
 pub mod residual;

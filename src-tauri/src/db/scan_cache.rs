@@ -1,7 +1,11 @@
 //! Cache of every scan run (Startup, Storage, Leftover, Unused apps).
 //!
 //! Each run is stored as one row: a few queryable columns plus the full result as JSON.
-//! Only the newest `KEEP_PER_SCOPE` runs of each kind (and drive, for Storage) are kept.
+//!
+//! Retention, per kind (and drive, for Storage): the newest `KEEP_RECENT` runs, plus the
+//! last run of each day for `KEEP_DAILY_DAYS` days. Pages rescan often, so without the daily
+//! runs every older scan would be pushed out within minutes and Cal would have nothing
+//! meaningful to compare a new scan with.
 
 use rusqlite::{params, OptionalExtension, Row};
 use serde::{Deserialize, Serialize};
@@ -9,7 +13,9 @@ use serde_json::Value;
 
 use super::connection::Database;
 
-const KEEP_PER_SCOPE: i64 = 10;
+const KEEP_RECENT: i64 = 10;
+const KEEP_DAILY_DAYS: i64 = 60;
+const DAY_MS: i64 = 86_400_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -103,18 +109,40 @@ impl ScanCache {
         )
         .map_err(|e| e.to_string())?;
         let id = tx.last_insert_rowid();
+        let daily_from = to_i64(started_at_ms).saturating_sub(KEEP_DAILY_DAYS * DAY_MS);
         tx.execute(
             "DELETE FROM scan_runs
              WHERE kind = ?1 AND scope = ?2
                AND id NOT IN (
                    SELECT id FROM scan_runs WHERE kind = ?1 AND scope = ?2
                    ORDER BY id DESC LIMIT ?3
+               )
+               AND id NOT IN (
+                   SELECT MAX(id) FROM scan_runs
+                   WHERE kind = ?1 AND scope = ?2 AND started_at >= ?4
+                   GROUP BY date(started_at / 1000, 'unixepoch', 'localtime')
                )",
-            params![kind.as_str(), scope, KEEP_PER_SCOPE],
+            params![kind.as_str(), scope, KEEP_RECENT, daily_from],
         )
         .map_err(|e| e.to_string())?;
         tx.commit().map_err(|e| e.to_string())?;
         Ok(id)
+    }
+
+    /// Every saved run of one kind and scope, newest first, without results.
+    pub fn runs(&self, kind: ScanKind, scope: &str) -> Result<Vec<RunSummary>, String> {
+        let conn = self.db.lock()?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT id, kind, scope, started_at, duration_ms, item_count
+                 FROM scan_runs WHERE kind = ?1 AND scope = ?2
+                 ORDER BY id DESC",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![kind.as_str(), scope], summary_from_row)
+            .map_err(|e| e.to_string())?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())
     }
 
     /// Replaces the result of an existing run, for data that arrives after the scan
@@ -226,6 +254,42 @@ mod tests {
         c.record(ScanKind::Storage, "D:", 1, 1, 0, &0).unwrap();
         assert_eq!(c.list(Some(ScanKind::Storage), 100).unwrap().len(), 11);
         assert_eq!(c.latest(ScanKind::Storage, Some("D:")).unwrap().unwrap().summary.scope, "D:");
+    }
+
+    #[test]
+    fn keeps_one_run_per_day_beyond_the_recent_ones() {
+        let c = cache();
+        let day: u64 = 86_400_000;
+        let start = 1_800_000_000_000u64;
+        // Three runs a day for 5 days, then 20 runs within one hour on day 6.
+        for d in 0..5 {
+            for h in 0..3 {
+                c.record(ScanKind::Startup, "", start + d * day + h * 3_600_000, 1, 0, &(d, h)).unwrap();
+            }
+        }
+        for m in 0..20 {
+            c.record(ScanKind::Startup, "", start + 5 * day + m * 60_000, 1, 0, &(5, m)).unwrap();
+        }
+        let runs = c.runs(ScanKind::Startup, "").unwrap();
+        // 10 recent + the last run of each of the 5 earlier days (local-day grouping can split
+        // a day in two at most once per day boundary, so allow a little slack).
+        assert!(runs.len() >= 15 && runs.len() <= 21, "kept {}", runs.len());
+        let oldest = runs.last().unwrap();
+        assert!(oldest.started_at < to_i64(start + day), "the first day must still be represented");
+    }
+
+    #[test]
+    fn drops_daily_runs_older_than_the_window() {
+        let c = cache();
+        let day: u64 = 86_400_000;
+        let start = 1_800_000_000_000u64;
+        c.record(ScanKind::Leftover, "", start, 1, 0, &0).unwrap();
+        for i in 0..12 {
+            c.record(ScanKind::Leftover, "", start + 90 * day + i, 1, 0, &i).unwrap();
+        }
+        let runs = c.runs(ScanKind::Leftover, "").unwrap();
+        assert_eq!(runs.len(), 10);
+        assert!(runs.iter().all(|r| r.started_at >= to_i64(start + 90 * day)));
     }
 
     #[test]
