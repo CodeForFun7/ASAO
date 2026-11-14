@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowUp, RefreshCw, Settings2, Square } from "lucide-react";
+import { AlertTriangle, ArrowUp, Mic, PanelLeft, Plus, RefreshCw, Settings2, Square } from "lucide-react";
 import { ActivityFeed } from "../components/nyra/ActivityFeed";
 import { ConversationList } from "../components/nyra/ConversationList";
 import { Markdown } from "../components/nyra/Markdown";
 import { NyraSettingsDialog } from "../components/nyra/NyraSettingsDialog";
+import { CalMascot } from "../components/nyra/CalMascot";
 import { useNyraStore } from "../stores/nyra-store";
 import type { NyraMessage } from "../types/nyra";
 
@@ -18,6 +19,7 @@ export const NyraChat: React.FC = () => {
   const s = useNyraStore();
   const [draft, setDraft] = useState("");
   const [showSettings, setShowSettings] = useState(false);
+  const [listOpen, setListOpen] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
 
@@ -78,7 +80,9 @@ export const NyraChat: React.FC = () => {
 
   return (
     <section className="relative flex-1 min-h-0 flex bg-lunar-bg text-lunar-text">
+      {listOpen && (
       <ConversationList
+        onCollapse={() => setListOpen(false)}
         conversations={s.conversations}
         activeId={s.activeId}
         runningId={s.live?.conversationId ?? null}
@@ -87,12 +91,26 @@ export const NyraChat: React.FC = () => {
         onRename={(id, t) => void s.renameConversation(id, t)}
         onDelete={(id) => void s.removeConversation(id)}
       />
+      )}
 
       {/* Chat text is selectable so answers, paths and errors can be copied; buttons stay unselectable. */}
       <div className="flex-1 min-w-0 flex flex-col select-text [&_*]:select-text [&_button]:select-none [&_button_*]:select-none">
         <header className="h-12 shrink-0 px-5 flex items-center justify-between border-b border-lunar-border bg-lunar-bg-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-sm font-medium text-lunar-white truncate">{active?.title ?? "Cal"}</span>
+            {!listOpen && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setListOpen(true)}
+                  className="w-8 h-8 flex items-center justify-center rounded-md text-lunar-text-sec hover:bg-lunar-hover hover:text-lunar-text"
+                  title="Expand sidebar"
+                  aria-label="Expand sidebar"
+                >
+                  <PanelLeft className="w-4 h-4" />
+                </button>
+              </>
+            )}
+            {active && <span className="text-sm font-medium text-lunar-white truncate">{active.title}</span>}
           </div>
           <div className="flex items-center gap-3">
             <ServiceStatus service={s.service} bridge={s.bridge} onRetry={() => void s.checkHealth().then(s.refreshConversations)} />
@@ -128,17 +146,18 @@ export const NyraChat: React.FC = () => {
         >
           {shown.length === 0 && !s.loadingConversation ? (
             <div className="min-h-full flex flex-col items-center justify-center px-6 py-10">
-              <div className="w-full max-w-[820px] rounded-3xl bg-lunar-surface-2 border border-lunar-border p-8">
-                <div className="flex items-center gap-3 mb-7">
+              <div className="w-full max-w-[720px]">
+                <div className="flex flex-col items-center text-center mb-8">
+                  <CalMascot className="w-20 mb-6" />
                   <div>
-                    <h1 className="text-lg font-medium tracking-tight text-lunar-white">What should I take care of?</h1>
-                    <p className="text-xs text-lunar-muted mt-0.5">
+                    <h1 className="text-3xl font-normal tracking-tight text-lunar-white">What should I take care of?</h1>
+                    <p className="text-xs text-lunar-muted mt-2">
                       Cal inspects, cleans and optimises this PC. You approve every change.
                     </p>
                   </div>
                 </div>
-                <Composer draft={draft} setDraft={setDraft} onSend={send} onStop={() => void s.stop()} onKeyDown={onKeyDown} busy={busy} />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                <StartComposer draft={draft} setDraft={setDraft} onSend={send} onStop={() => void s.stop()} onKeyDown={onKeyDown} busy={busy} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
                   {suggestions.map((sg) => (
                     <button
                       key={sg.title}
@@ -280,6 +299,61 @@ const Composer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onStop, on
           <ArrowUp className="w-4 h-4" />
         </button>
       )}
+    </div>
+  </div>
+);
+
+const StartComposer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onStop, onKeyDown, busy }) => (
+  <div className="rounded-2xl border border-lunar-border bg-lunar-surface shadow-sm focus-within:border-lunar-accent transition-colors">
+    <textarea
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onKeyDown={onKeyDown}
+      placeholder={busy ? "Cal is working… you can type your next message" : "Ask anything"}
+      rows={2}
+      aria-label="Message Cal"
+      className="block w-full resize-none field-sizing-content min-h-[3.5rem] max-h-48 bg-transparent px-4 pt-4 pb-1 text-sm leading-6 text-lunar-text placeholder:text-lunar-muted outline-none select-text"
+    />
+    <div className="flex items-center justify-between px-3 pb-3">
+      <button
+        type="button"
+        className="w-8 h-8 flex items-center justify-center rounded-lg text-lunar-text-sec hover:bg-lunar-hover hover:text-lunar-text"
+        title="Add image or file"
+        aria-label="Add image or file"
+      >
+        <Plus className="w-4 h-4" />
+      </button>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-lunar-text-sec hover:bg-lunar-hover hover:text-lunar-text"
+          title="Voice input"
+          aria-label="Voice input"
+        >
+          <Mic className="w-4 h-4" />
+        </button>
+        {busy ? (
+          <button
+            type="button"
+            onClick={onStop}
+            className="w-8 h-8 rounded-lg flex items-center justify-center bg-lunar-hover text-lunar-white hover:bg-lunar-border"
+            aria-label="Stop"
+            title="Stop"
+          >
+            <Square className="w-3.5 h-3.5 fill-current" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onSend}
+            disabled={!draft.trim()}
+            className="w-8 h-8 rounded-lg flex items-center justify-center bg-lunar-accent text-lunar-bg hover:opacity-85 disabled:bg-lunar-hover disabled:text-lunar-muted transition-colors"
+            aria-label="Send message"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </button>
+        )}
+      </div>
     </div>
   </div>
 );

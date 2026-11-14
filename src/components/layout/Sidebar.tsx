@@ -29,7 +29,7 @@ export const Sidebar: React.FC = () => {
           className={navItemClass("assistant")}
         >
           <span className="flex items-center">
-            <Home className="w-5 h-5 text-lunar-accent" />
+            <Home className="w-5 h-5" />
             <span className="pointer-events-none absolute left-full ml-2 z-50 whitespace-nowrap rounded-md border border-lunar-border bg-lunar-elevated px-2 py-1 text-xs text-lunar-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">Cal</span>
           </span>
         </button>

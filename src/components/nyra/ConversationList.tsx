@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Loader2, MessageSquare, Pencil, SquarePen, Trash2, X } from "lucide-react";
+import { Check, Loader2, MessageSquare, Pencil, PanelLeft, SquarePen, Trash2, X } from "lucide-react";
 import type { ConversationSummary } from "../../types/nyra";
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   onNew: () => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  onCollapse: () => void;
 }
 
 function group(updatedAt: number): string {
@@ -21,7 +22,7 @@ function group(updatedAt: number): string {
   return "Older";
 }
 
-export const ConversationList: React.FC<Props> = ({ conversations, activeId, runningId, onOpen, onNew, onRename, onDelete }) => {
+export const ConversationList: React.FC<Props> = ({ conversations, activeId, runningId, onOpen, onNew, onRename, onDelete, onCollapse }) => {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
@@ -36,6 +37,18 @@ export const ConversationList: React.FC<Props> = ({ conversations, activeId, run
 
   return (
     <aside className="w-64 shrink-0 border-r border-lunar-border bg-lunar-bg-2 flex flex-col min-h-0">
+      <div className="h-12 shrink-0 px-3 flex items-center gap-2 border-b border-lunar-border">
+        <button
+          type="button"
+          onClick={onCollapse}
+          className="w-8 h-8 flex items-center justify-center rounded-md text-lunar-text-sec hover:bg-lunar-hover hover:text-lunar-text"
+          title="Collapse sidebar"
+          aria-label="Collapse sidebar"
+        >
+          <PanelLeft className="w-4 h-4" />
+        </button>
+        <span className="text-sm font-medium text-lunar-white">Cal</span>
+      </div>
       <div className="p-2.5">
         <button
           type="button"
