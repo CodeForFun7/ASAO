@@ -148,6 +148,7 @@ def friendly_error(exc: BaseException) -> str:
 
 async def execute(run: RunContext, settings: LlmSettings) -> None:
     current_run.set(run)
+    run.llm_settings = settings
     status, error, content = "done", None, ""
     try:
         content = await run_turn(run, settings, _saver)

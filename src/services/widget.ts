@@ -48,6 +48,15 @@ export async function toggleWidget(): Promise<boolean> {
   return invoke<boolean>("toggle_widget");
 }
 
+/** Collapses the widget into its icon (true) or opens it again (false). Returns the new state. */
+export async function setWidgetCollapsed(collapsed: boolean): Promise<boolean> {
+  return invoke<boolean>("set_widget_collapsed", { collapsed });
+}
+
+export async function getWidgetCollapsed(): Promise<boolean> {
+  return invoke<boolean>("get_widget_collapsed");
+}
+
 export async function openMainWindow(
   route?: string,
   inspectPid?: number

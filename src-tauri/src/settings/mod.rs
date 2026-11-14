@@ -142,7 +142,7 @@ pub fn save_settings(app: &AppHandle, settings: &AsaoSettings) -> Result<(), Str
 /// custom coordinates, safely clamped within the active monitor bounds.
 pub fn apply_widget_window_geometry(window: &WebviewWindow, settings: &AsaoSettings) {
     let _ = window.set_maximizable(false);
-    let _ = window.set_max_size(Some(LogicalSize::new(380.0, 480.0)));
+    let _ = window.set_max_size(Some(LogicalSize::new(480.0, 760.0)));
     enforce_widget_topmost(window, settings.always_on_top);
 
     let monitor = window
@@ -166,7 +166,7 @@ pub fn apply_widget_window_geometry(window: &WebviewWindow, settings: &AsaoSetti
 
     let win_size = window
         .outer_size()
-        .unwrap_or(PhysicalSize::new(380, 480));
+        .unwrap_or(PhysicalSize::new(380, 600));
     let w = win_size.width as i32;
     let h = win_size.height as i32;
     let margin = 24;

@@ -173,6 +173,8 @@ export const useNyraStore = create<NyraState>((set, get) => ({
 
   async send(text) {
     const content = text.trim();
+    // Settings are shared between the main window and the widget; pick up changes made in the other one.
+    set({ settings: loadNyraSettings() });
     const state = get();
     if (!content || state.live) return;
     if (!state.settings.apiKey) {

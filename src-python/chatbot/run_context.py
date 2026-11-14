@@ -44,6 +44,8 @@ class RunContext:
         self.activities: dict[str, dict[str, Any]] = {}
         self.plan: list[dict[str, Any]] = []
         self.text = ""
+        # The chat model settings of this turn, for tools that call the model themselves.
+        self.llm_settings: Any = None
         self._confirmations: dict[str, asyncio.Future[bool]] = {}
 
     # -- events --------------------------------------------------------------

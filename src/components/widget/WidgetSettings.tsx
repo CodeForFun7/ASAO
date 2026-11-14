@@ -374,8 +374,8 @@ export const WidgetSettings: React.FC = () => {
               />
 
               <ToggleRow
-                title="Show Recommendations"
-                description="Surface live process resource insights and memory notices inside the widget."
+                title="Recommendation Alerts"
+                description="Let important process and memory recommendations trigger notifications (needs Notifications on)."
                 checked={settings.showRecommendations}
                 disabled={!settings.widgetEnabled}
                 onChange={(val) =>

@@ -7,9 +7,11 @@ pub mod history;
 pub mod process;
 pub mod recycle_bin;
 pub mod residual;
+pub mod screen;
 pub mod startup;
 pub mod storage;
 pub mod system;
+pub mod widget_collapse;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
