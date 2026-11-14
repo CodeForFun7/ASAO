@@ -157,9 +157,19 @@ html.light {
 *::before,
 *::after {
   box-sizing: border-box;
-  user-select: none;
   font-family: var(--font-sans) !important;
   font-variant-numeric: tabular-nums;
+}
+
+/* App-like default: text is not selectable. Kept in the base layer so that
+   Tailwind's `select-text` utilities (utilities layer) can opt elements back in;
+   an unlayered rule here would override every utility. */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    user-select: none;
+  }
 }
 
 html,
