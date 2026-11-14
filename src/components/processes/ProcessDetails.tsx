@@ -120,7 +120,7 @@ export const ProcessDetails: React.FC<ProcessDetailsProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="p-1 rounded hover:bg-lunar-elevated text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer"
+          className="p-1 rounded hover:bg-lunar-hover text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer"
           title="Close process details"
         >
           <X className="w-4 h-4" />

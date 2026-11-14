@@ -142,7 +142,7 @@ export const BatteryStatusCard: React.FC<BatteryStatusCardProps> = ({ metrics })
             <div
               key={idx}
               className={`h-5 flex-1 rounded-[3px] transition-colors duration-300 ${
-                idx < filledSegments ? "bg-lunar-white" : "bg-lunar-elevated"
+                idx < filledSegments ? "bg-lunar-white" : "bg-lunar-border"
               }`}
             />
           ))}

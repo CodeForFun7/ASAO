@@ -59,7 +59,7 @@ const Checkbox: React.FC<{
     }}
     className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
       checked || partial
-        ? "bg-lunar-white border-lunar-white text-lunar-bg"
+        ? "bg-lunar-accent border-lunar-accent text-lunar-on-accent"
         : "bg-lunar-bg border-lunar-border hover:border-lunar-text-sec"
     }`}
   >
@@ -129,7 +129,7 @@ export const RecycleBinView: React.FC = () => {
             type="button"
             onClick={() => void openInExplorer()}
             title="Open the Recycle Bin in Explorer to restore items"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium border bg-lunar-surface hover:bg-lunar-elevated text-lunar-text-sec hover:text-lunar-white border-lunar-border transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium border bg-lunar-surface hover:bg-lunar-hover text-lunar-text-sec hover:text-lunar-white border-lunar-border transition-colors cursor-pointer"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Open in Explorer</span>
@@ -247,7 +247,7 @@ export const RecycleBinView: React.FC = () => {
                   onClick={() => setSortField(field)}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                     sortField === field
-                      ? "bg-lunar-elevated text-lunar-white border-lunar-border"
+                      ? "bg-lunar-accent-subtle text-lunar-accent border-lunar-border"
                       : "text-lunar-text-sec hover:text-lunar-text border-transparent"
                   }`}
                 >
@@ -264,7 +264,7 @@ export const RecycleBinView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name or original location"
-              className="w-full pl-9 pr-3 py-2 rounded-lg bg-lunar-surface border border-lunar-border text-xs text-lunar-white placeholder:text-lunar-muted focus:outline-none focus:border-lunar-text-sec"
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-lunar-surface border border-lunar-border text-xs text-lunar-white placeholder:text-lunar-muted focus:outline-none focus:border-lunar-accent"
             />
           </div>
 
@@ -291,7 +291,7 @@ export const RecycleBinView: React.FC = () => {
                     type="button"
                     disabled={busy}
                     onClick={clearSelection}
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     Clear
                   </button>
@@ -321,7 +321,7 @@ export const RecycleBinView: React.FC = () => {
                   onClick={() => !busy && toggleSelected(item.path)}
                   className={`px-4 py-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-colors ${
                     selected.has(item.path)
-                      ? "bg-lunar-elevated/70 border-lunar-text-sec/50"
+                      ? "bg-lunar-accent-subtle border-lunar-accent/50"
                       : "bg-lunar-surface/70 border-lunar-border hover:border-lunar-text-sec/40"
                   }`}
                 >
@@ -399,7 +399,7 @@ export const RecycleBinView: React.FC = () => {
                 type="button"
                 onClick={cancelDelete}
                 aria-label="Close"
-                className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+                className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -431,7 +431,7 @@ export const RecycleBinView: React.FC = () => {
               <button
                 type="button"
                 onClick={cancelDelete}
-                className="px-3.5 py-2 rounded text-xs font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded text-xs font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
               >
                 Cancel
               </button>

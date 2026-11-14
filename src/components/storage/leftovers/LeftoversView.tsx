@@ -148,7 +148,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
             title="Dry run runs every check and writes what would be removed to a log, without deleting anything"
             className={`inline-flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
               dryRun
-                ? "bg-lunar-elevated text-lunar-white border-lunar-white/40"
+                ? "bg-lunar-accent-subtle text-lunar-accent border-lunar-accent/50"
                 : "bg-lunar-surface text-lunar-text-sec border-lunar-border hover:text-lunar-white"
             }`}
           >
@@ -156,7 +156,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
             <span>Dry run</span>
             <span
               className={`w-7 h-4 rounded-full border relative transition-colors ${
-                dryRun ? "bg-lunar-white border-lunar-white" : "bg-lunar-bg border-lunar-border"
+                dryRun ? "bg-lunar-accent border-lunar-accent" : "bg-lunar-bg border-lunar-border"
               }`}
             >
               <span
@@ -319,7 +319,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
                     className={`inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium border transition-colors ${
                       picked.length === 0 || busy
                         ? "bg-lunar-surface text-lunar-muted border-lunar-border cursor-not-allowed"
-                        : "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-text cursor-pointer"
+                        : "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-primary-hover cursor-pointer"
                     }`}
                   >
                     {phase === "cleaning" ? (

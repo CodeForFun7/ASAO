@@ -27,7 +27,7 @@ const ImpactRow: React.FC<{ label: string; part: ImpactPart }> = ({ label, part 
         {part.points}/{part.max}
       </span>
     </div>
-    <div className="h-1.5 rounded-full bg-lunar-elevated overflow-hidden">
+    <div className="h-1.5 rounded-full bg-lunar-border overflow-hidden">
       <div className="h-full bg-lunar-white" style={{ width: `${part.max ? (part.points / part.max) * 100 : 0}%` }} />
     </div>
     <div className="text-[10px] text-lunar-muted leading-relaxed">{part.value}</div>
@@ -83,7 +83,7 @@ export const BloatDetails: React.FC<BloatDetailsProps> = ({ item, onClose }) => 
             type="button"
             onClick={onClose}
             title="Close details (Esc)"
-            className="p-1 rounded hover:bg-lunar-elevated text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer shrink-0"
+            className="p-1 rounded hover:bg-lunar-hover text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>

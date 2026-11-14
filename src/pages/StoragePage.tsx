@@ -205,7 +205,7 @@ export const StoragePage: React.FC = () => {
               onClick={() => setActiveView(id)}
               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                 activeView === id
-                  ? "bg-lunar-elevated text-lunar-white border-lunar-border"
+                  ? "bg-lunar-accent-subtle text-lunar-accent border-lunar-border"
                   : "text-lunar-text-sec hover:text-lunar-text hover:bg-lunar-surface-2 border-transparent"
               }`}
             >

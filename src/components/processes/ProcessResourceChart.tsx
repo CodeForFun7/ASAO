@@ -100,7 +100,7 @@ export const ProcessResourceChart: React.FC<ProcessResourceChartProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase transition-colors cursor-pointer ${
                 activeTab === tab.id
-                  ? "bg-lunar-elevated text-lunar-white border border-lunar-border"
+                  ? "bg-lunar-accent-subtle text-lunar-accent border border-lunar-border"
                   : "text-lunar-muted hover:text-lunar-text-sec"
               }`}
             >
@@ -123,8 +123,8 @@ export const ProcessResourceChart: React.FC<ProcessResourceChartProps> = ({
         >
           <defs>
             <linearGradient id="lunarAreaFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-lunar-text)" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="var(--color-lunar-text)" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="var(--color-lunar-data-text)" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="var(--color-lunar-data-text)" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -163,7 +163,7 @@ export const ProcessResourceChart: React.FC<ProcessResourceChartProps> = ({
           {polylineStr && (
             <polyline
               fill="none"
-              stroke="var(--color-lunar-text)"
+              stroke="var(--color-lunar-data-text)"
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"

@@ -22,7 +22,7 @@ export const AskNyraButton: React.FC<AskNyraButtonProps> = ({ buildPrompt, varia
         onClick={onClick}
         title="Ask Cal about this"
         aria-label="Ask Cal about this"
-        className={`inline-flex items-center justify-center px-2 h-7 rounded-lg text-[11px] font-medium bg-lunar-surface hover:bg-lunar-elevated text-lunar-ai border border-lunar-border transition-colors cursor-pointer ${className}`}
+        className={`inline-flex items-center justify-center px-2 h-7 rounded-lg text-[11px] font-medium bg-lunar-surface hover:bg-lunar-hover text-lunar-accent border border-lunar-border transition-colors cursor-pointer ${className}`}
       >
         Ask Cal
       </button>
@@ -34,7 +34,7 @@ export const AskNyraButton: React.FC<AskNyraButtonProps> = ({ buildPrompt, varia
       type="button"
       onClick={onClick}
       title="Send the details of this item to Cal and get a plain-language explanation"
-      className={`inline-flex items-center justify-center px-3 py-2 rounded-lg bg-lunar-surface hover:bg-lunar-elevated text-xs font-medium text-lunar-ai border border-lunar-border transition-colors cursor-pointer ${className}`}
+      className={`inline-flex items-center justify-center px-3 py-2 rounded-lg bg-lunar-surface hover:bg-lunar-hover text-xs font-medium text-lunar-accent border border-lunar-border transition-colors cursor-pointer ${className}`}
     >
       <span>Ask Cal</span>
     </button>

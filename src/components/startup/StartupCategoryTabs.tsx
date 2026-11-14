@@ -101,7 +101,7 @@ export const StartupCategoryTabs: React.FC<StartupCategoryTabsProps> = ({
             title={cat.description}
             className={`text-left px-3 py-2 rounded-xl transition-all cursor-pointer flex flex-col justify-between min-h-[54px] ${
               isSelected
-                ? "lunar-glass-card border-lunar-white/30 text-lunar-white"
+                ? "lunar-glass-card border-lunar-accent/50 bg-lunar-accent-subtle text-lunar-accent"
                 : "lunar-glass-card-interactive text-lunar-text-sec hover:text-lunar-text"
             }`}
           >

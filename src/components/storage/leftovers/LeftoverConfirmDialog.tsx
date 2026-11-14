@@ -83,7 +83,7 @@ export const LeftoverConfirmDialog: React.FC<LeftoverConfirmDialogProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Close"
-            className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -143,7 +143,7 @@ export const LeftoverConfirmDialog: React.FC<LeftoverConfirmDialogProps> = ({
                 onClick={() => onSetPermanent(false)}
                 className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
                   !permanent
-                    ? "bg-lunar-elevated border-lunar-white/80"
+                    ? "bg-lunar-accent-subtle border-lunar-accent/50"
                     : "bg-lunar-surface-2/60 border-lunar-border hover:bg-lunar-surface-2"
                 }`}
               >
@@ -181,7 +181,7 @@ export const LeftoverConfirmDialog: React.FC<LeftoverConfirmDialogProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3.5 py-2 rounded text-xs font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded text-xs font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -191,7 +191,7 @@ export const LeftoverConfirmDialog: React.FC<LeftoverConfirmDialogProps> = ({
             className={`inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium border transition-colors cursor-pointer ${
               permanent && !dryRun
                 ? "bg-lunar-critical/15 hover:bg-lunar-critical/25 text-lunar-critical border-lunar-critical/40"
-                : "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-text"
+                : "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-primary-hover"
             }`}
           >
             {dryRun ? <FlaskConical className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}

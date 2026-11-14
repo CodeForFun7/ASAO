@@ -46,7 +46,7 @@ export const FileDetailsPanel: React.FC<FileDetailsPanelProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="p-1 rounded hover:bg-lunar-elevated text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer"
+          className="p-1 rounded hover:bg-lunar-hover text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer"
           title="Close inspector"
         >
           <X className="w-4 h-4" />
@@ -178,7 +178,7 @@ export const FileDetailsPanel: React.FC<FileDetailsPanelProps> = ({
         <button
           type="button"
           onClick={() => onOpenLocation(item.path)}
-          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-lunar-surface hover:bg-lunar-elevated text-xs font-medium text-lunar-text hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-lunar-surface hover:bg-lunar-hover text-xs font-medium text-lunar-text hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
         >
           <ExternalLink className="w-3.5 h-3.5" />
           <span>Open Location</span>

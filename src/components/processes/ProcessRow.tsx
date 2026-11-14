@@ -103,7 +103,7 @@ export const ProcessRow: React.FC<ProcessRowProps> = React.memo(
         }}
         className={`grid grid-cols-12 items-center gap-3 px-4 py-3 border-b border-lunar-border/60 transition-colors cursor-pointer ${
           isSelected
-            ? "bg-lunar-elevated border-l-2 border-l-lunar-white"
+            ? "bg-lunar-accent-subtle border-l-2 border-l-lunar-accent"
             : "hover:bg-lunar-surface-2"
         }`}
       >

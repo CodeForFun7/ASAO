@@ -122,7 +122,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
               onClick={() => setActiveIndex(idx)}
               className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
                 idx === activeIndex
-                  ? "w-4 bg-lunar-white"
+                  ? "w-4 bg-lunar-accent"
                   : "w-1.5 bg-lunar-border hover:bg-lunar-muted"
               }`}
               title={`Recommendation ${idx + 1} of ${items.length}`}

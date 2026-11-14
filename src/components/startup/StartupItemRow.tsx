@@ -86,7 +86,7 @@ export const StartupItemRow: React.FC<StartupItemRowProps> = ({
       onClick={onSelect}
       className={`group relative px-3.5 py-2.5 rounded-lg border transition-all cursor-pointer flex items-center ${
         isSelected
-          ? "bg-lunar-elevated border-lunar-text-sec/40 shadow-lg shadow-black/40 ring-1 ring-white/10"
+          ? "bg-lunar-accent-subtle border-lunar-accent/50 shadow-sm ring-1 ring-lunar-accent/20"
           : "bg-lunar-surface border-lunar-border/80 hover:bg-lunar-surface-2 hover:border-lunar-border"
       } ${!item.isEnabled ? "opacity-60 hover:opacity-90" : ""}`}
     >

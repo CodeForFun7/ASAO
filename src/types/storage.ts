@@ -130,8 +130,8 @@ export const STORAGE_CATEGORY_META: Record<
   SYSTEM: {
     label: "System",
     shortLabel: "SYSTEM",
-    strokeColor: "var(--color-lunar-text)",
-    dotColor: "bg-lunar-text",
+    strokeColor: "var(--color-lunar-data-text)",
+    dotColor: "bg-lunar-data-text",
     badgeClass: "text-lunar-white",
   },
   APPLICATION: {
@@ -165,8 +165,8 @@ export const STORAGE_CATEGORY_META: Record<
   UNKNOWN: {
     label: "Other / Unknown",
     shortLabel: "UNKNOWN",
-    strokeColor: "var(--color-lunar-muted)",
-    dotColor: "bg-lunar-muted",
+    strokeColor: "var(--color-lunar-data-muted)",
+    dotColor: "bg-lunar-data-muted",
     badgeClass: "text-lunar-text-sec",
   },
 };

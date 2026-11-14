@@ -59,7 +59,7 @@ const ToggleRow: React.FC<ToggleRowProps> = ({
       onClick={() => onChange(!checked)}
       className={`w-10 h-5 rounded-full border transition-colors relative shrink-0 cursor-pointer ${
         checked
-          ? "bg-lunar-white border-lunar-white"
+          ? "bg-lunar-accent border-lunar-accent"
           : "bg-lunar-bg border-lunar-border"
       }`}
     >
@@ -148,16 +148,16 @@ export const WidgetSettings: React.FC = () => {
               onClick={() => void updateSettingsPatch({ theme: "dark" })}
               className={`relative p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                 (settings.theme || "dark") === "dark"
-                  ? "bg-lunar-elevated border-lunar-white/80 shadow-sm"
+                  ? "bg-lunar-accent-subtle border-lunar-accent/50 shadow-sm"
                   : "bg-lunar-surface-2/60 border-lunar-border hover:bg-lunar-surface-2 hover:border-lunar-text-sec/40"
               }`}
             >
               <div className="flex items-center justify-between mb-3">
-                <div className="w-8 h-8 rounded-lg bg-[#141414] border border-[#2A2A2A] flex items-center justify-center text-white shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#1C1C1C] border border-[#383838] flex items-center justify-center text-white shrink-0">
                   <Moon className="w-4 h-4" />
                 </div>
                 {(settings.theme || "dark") === "dark" && (
-                  <span className="w-4 h-4 rounded-full bg-lunar-white text-lunar-bg flex items-center justify-center text-[10px]">
+                  <span className="w-4 h-4 rounded-full bg-lunar-accent text-lunar-on-accent flex items-center justify-center text-[10px]">
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </span>
                 )}
@@ -166,7 +166,7 @@ export const WidgetSettings: React.FC = () => {
               <div>
                 <div className="text-xs font-semibold text-lunar-white">Dark Theme</div>
                 <div className="text-[10px] text-lunar-text-sec mt-0.5 leading-tight">
-                  Deep lunar black palette for low-light focus
+                  Charcoal palette with lavender accents for low-light focus
                 </div>
               </div>
             </button>
@@ -177,16 +177,16 @@ export const WidgetSettings: React.FC = () => {
               onClick={() => void updateSettingsPatch({ theme: "light" })}
               className={`relative p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                 settings.theme === "light"
-                  ? "bg-lunar-elevated border-lunar-white/80 shadow-sm"
+                  ? "bg-lunar-accent-subtle border-lunar-accent/50 shadow-sm"
                   : "bg-lunar-surface-2/60 border-lunar-border hover:bg-lunar-surface-2 hover:border-lunar-text-sec/40"
               }`}
             >
               <div className="flex items-center justify-between mb-3">
-                <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E4E8] flex items-center justify-center text-[#0D1117] shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-white border border-[#E5E5E5] flex items-center justify-center text-[#1C1C1C] shrink-0">
                   <Sun className="w-4 h-4" />
                 </div>
                 {settings.theme === "light" && (
-                  <span className="w-4 h-4 rounded-full bg-lunar-white text-lunar-bg flex items-center justify-center text-[10px]">
+                  <span className="w-4 h-4 rounded-full bg-lunar-accent text-lunar-on-accent flex items-center justify-center text-[10px]">
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </span>
                 )}
@@ -206,7 +206,7 @@ export const WidgetSettings: React.FC = () => {
               onClick={() => void updateSettingsPatch({ theme: "system" })}
               className={`relative p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                 settings.theme === "system"
-                  ? "bg-lunar-elevated border-lunar-white/80 shadow-sm"
+                  ? "bg-lunar-accent-subtle border-lunar-accent/50 shadow-sm"
                   : "bg-lunar-surface-2/60 border-lunar-border hover:bg-lunar-surface-2 hover:border-lunar-text-sec/40"
               }`}
             >
@@ -215,7 +215,7 @@ export const WidgetSettings: React.FC = () => {
                   <Monitor className="w-4 h-4" />
                 </div>
                 {settings.theme === "system" && (
-                  <span className="w-4 h-4 rounded-full bg-lunar-white text-lunar-bg flex items-center justify-center text-[10px]">
+                  <span className="w-4 h-4 rounded-full bg-lunar-accent text-lunar-on-accent flex items-center justify-center text-[10px]">
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </span>
                 )}
@@ -288,7 +288,7 @@ export const WidgetSettings: React.FC = () => {
                       onClick={() => void toggleWidgetVisibility()}
                       className={`h-8 px-3.5 rounded-md border text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer ${
                         widgetVisible
-                          ? "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-text"
+                          ? "bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-primary-hover"
                           : "bg-lunar-elevated text-lunar-white border-lunar-border hover:bg-lunar-surface-2"
                       }`}
                     >
@@ -341,7 +341,7 @@ export const WidgetSettings: React.FC = () => {
                           }
                           className={`flex-1 py-1 rounded border text-[11px] transition-colors cursor-pointer ${
                             settings.widgetOpacity === preset
-                              ? "bg-lunar-elevated border-lunar-text-sec text-lunar-white"
+                              ? "bg-lunar-accent-subtle border-lunar-accent/50 text-lunar-accent"
                               : "bg-lunar-bg border-lunar-border text-lunar-muted hover:text-lunar-text-sec"
                           }`}
                         >
@@ -420,7 +420,7 @@ export const WidgetSettings: React.FC = () => {
                     title={days === 0 ? "Developer override: also show folders changed today" : undefined}
                     className={`flex-1 py-1 rounded border text-[11px] transition-colors cursor-pointer ${
                       (settings.residualMinAgeDays ?? 30) === days
-                        ? "bg-lunar-elevated border-lunar-text-sec text-lunar-white"
+                        ? "bg-lunar-accent-subtle border-lunar-accent/50 text-lunar-accent"
                         : "bg-lunar-bg border-lunar-border text-lunar-muted hover:text-lunar-text-sec"
                     }`}
                   >
@@ -456,7 +456,7 @@ export const WidgetSettings: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void unignoreApp(a.key).then(setIgnoreList)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer shrink-0"
                       >
                         <X className="w-3 h-3" />
                         <span>Remove</span>
@@ -475,7 +475,7 @@ export const WidgetSettings: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void unignoreUnusedApp(a.key).then(setIgnoreList)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer shrink-0"
                       >
                         <X className="w-3 h-3" />
                         <span>Remove</span>
@@ -496,7 +496,7 @@ export const WidgetSettings: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void unignoreFolder(f.path).then(setIgnoreList)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer shrink-0"
                       >
                         <X className="w-3 h-3" />
                         <span>Remove</span>

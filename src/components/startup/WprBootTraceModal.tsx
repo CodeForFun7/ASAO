@@ -74,7 +74,7 @@ export const WprBootTraceModal: React.FC<WprBootTraceModalProps> = ({
         <div className="p-4 border-b border-lunar-border flex items-center justify-between bg-lunar-surface-2/60">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-lunar-elevated border border-lunar-border flex items-center justify-center">
-              <Activity className="w-3.5 h-3.5 text-lunar-ai" />
+              <Activity className="w-3.5 h-3.5 text-lunar-accent" />
             </div>
             <div>
               <h2 className="text-sm font-semibold text-lunar-white">
@@ -89,7 +89,7 @@ export const WprBootTraceModal: React.FC<WprBootTraceModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded hover:bg-lunar-elevated text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer"
+            className="p-1 rounded hover:bg-lunar-hover text-lunar-muted hover:text-lunar-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -199,12 +199,12 @@ export const WprBootTraceModal: React.FC<WprBootTraceModalProps> = ({
                 type="button"
                 disabled={loading || !isAvailable || isRecording}
                 onClick={() => void handleStart()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-medium bg-lunar-white hover:bg-white/90 text-black transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-medium bg-lunar-white hover:bg-lunar-primary-hover text-lunar-bg transition-colors cursor-pointer disabled:opacity-50"
               >
                 {loading ? (
-                  <RotateCcw className="w-3.5 h-3.5 animate-spin text-black" />
+                  <RotateCcw className="w-3.5 h-3.5 animate-spin text-lunar-bg" />
                 ) : (
-                  <Play className="w-3.5 h-3.5 text-black" />
+                  <Play className="w-3.5 h-3.5 text-lunar-bg" />
                 )}
                 <span>Configure Boot Trace</span>
               </button>

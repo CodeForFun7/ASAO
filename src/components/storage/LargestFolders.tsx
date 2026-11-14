@@ -72,7 +72,7 @@ export const LargestFolders: React.FC<LargestFoldersProps> = ({
                 }}
                 className={`grid grid-cols-12 items-center gap-2 px-4 py-2.5 text-xs transition-colors cursor-pointer group ${
                   isCurrent
-                    ? "bg-lunar-elevated/90 text-lunar-white"
+                    ? "bg-lunar-accent-subtle text-lunar-accent"
                     : "hover:bg-lunar-surface-2/80 text-lunar-text"
                 }`}
                 title={folder.path}
@@ -107,7 +107,7 @@ export const LargestFolders: React.FC<LargestFoldersProps> = ({
                   <span className="font-mono font-medium text-lunar-white">
                     {formatStorageBytes(folder.size)}
                   </span>
-                  <div className="w-20 h-1 bg-lunar-bg rounded-full overflow-hidden">
+                  <div className="w-20 h-1 bg-lunar-border rounded-full overflow-hidden">
                     <div
                       className="h-full bg-lunar-white/60 rounded-full"
                       style={{ width: `${ratio}%` }}

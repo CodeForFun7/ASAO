@@ -29,7 +29,7 @@ export const LeftoverCheckbox: React.FC<CheckboxProps> = ({ state, disabled, lab
     } ${
       state === "unchecked"
         ? "bg-lunar-bg border-lunar-border hover:border-lunar-text-sec"
-        : "bg-lunar-white border-lunar-white text-lunar-bg"
+        : "bg-lunar-accent border-lunar-accent text-lunar-on-accent"
     }`}
   >
     {state === "checked" && <Check className="w-3 h-3 stroke-[3]" />}

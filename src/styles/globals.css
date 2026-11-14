@@ -1,87 +1,154 @@
 @import "tailwindcss";
 
+/*
+ * ASAO design tokens — Monochrome + Purple Accent.
+ *
+ * Structural tokens (bg / surface / border / text / accent) are themed below.
+ * Semantic tokens (healthy / warning / critical / ai) and the neutral "data"
+ * tokens used by charts are intentionally NOT part of the palette change. Their
+ * values are identical in both themes to what the app shipped before the redesign.
+ */
 @theme {
-  --color-lunar-bg: #0E0E0E;
-  --color-lunar-surface: #131313;
-  --color-lunar-surface-2: #191919;
-  --color-lunar-elevated: #222222;
-  --color-lunar-border: #242424;
-  --color-lunar-text: #F2F2F2;
-  --color-lunar-text-sec: #8E8E8E;
-  --color-lunar-muted: #5E5E5E;
+  /* Structural (dark defaults; overridden per theme below) */
+  --color-lunar-bg: #1C1C1C;
+  --color-lunar-bg-2: #262626;
+  --color-lunar-surface: #262626;
+  --color-lunar-surface-2: #2B2B2B;
+  --color-lunar-elevated: #303030;
+  --color-lunar-hover: #303030;
+  --color-lunar-border: #383838;
+  --color-lunar-text: #FFFFFF;
+  --color-lunar-text-sec: #B5B5B5;
+  --color-lunar-muted: #8A8A8A;
+
+  /* Purple accent family */
+  --color-lunar-accent: #C1BDFE;
+  --color-lunar-accent-strong: #5B5992;
+  --color-lunar-accent-soft: #434078;
+  --color-lunar-accent-subtle: #34314F;
+  --color-lunar-on-accent: #1C1C1C;
+  --color-lunar-primary-hover: #E5E5E5;
+
+  /* Neutral ink — also drives progress bars and chart strokes, so it is unchanged */
   --color-lunar-white: #FFFFFF;
+
+  /* Semantic status colors — UNCHANGED */
   --color-lunar-healthy: #2EB872;
   --color-lunar-warning: #EAB308;
   --color-lunar-critical: #E5484D;
   --color-lunar-ai: #A6A1B8;
+
+  /* Frozen chart/legend neutrals (previous values of text / muted) — UNCHANGED */
+  --color-lunar-data-text: #F2F2F2;
+  --color-lunar-data-muted: #5E5E5E;
 
   --font-sans: "Plus Jakarta Sans", "DM Sans", "Segoe UI Variable Display", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Plus Jakarta Sans", "DM Sans", "Segoe UI Variable Display", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* ---------- Dark theme: charcoal with purple identity ---------- */
 :root,
 html[data-theme="dark"],
 html.dark {
-  --color-lunar-bg: #0E0E0E;
-  --color-lunar-surface: #131313;
-  --color-lunar-surface-2: #191919;
-  --color-lunar-elevated: #222222;
-  --color-lunar-border: #242424;
-  --color-lunar-text: #F2F2F2;
-  --color-lunar-text-sec: #8E8E8E;
-  --color-lunar-muted: #5E5E5E;
+  --color-lunar-bg: #1C1C1C;
+  --color-lunar-bg-2: #262626;
+  --color-lunar-surface: #262626;
+  --color-lunar-surface-2: #2B2B2B;
+  --color-lunar-elevated: #303030;
+  --color-lunar-hover: #303030;
+  --color-lunar-border: #383838;
+  --color-lunar-text: #FFFFFF;
+  --color-lunar-text-sec: #B5B5B5;
+  --color-lunar-muted: #8A8A8A;
+
+  --color-lunar-accent: #C1BDFE;
+  --color-lunar-accent-strong: #5B5992;
+  --color-lunar-accent-soft: #434078;
+  --color-lunar-accent-subtle: #34314F;
+  --color-lunar-on-accent: #1C1C1C;
+  --color-lunar-primary-hover: #E5E5E5;
+
   --color-lunar-white: #FFFFFF;
+
   --color-lunar-healthy: #2EB872;
   --color-lunar-warning: #EAB308;
   --color-lunar-critical: #E5484D;
   --color-lunar-ai: #A6A1B8;
 
-  --bg-primary: #0E0E0E;
-  --surface-primary: #131313;
-  --surface-secondary: #191919;
-  --surface-elevated: #222222;
-  --border-subtle: #242424;
-  --text-primary: #F2F2F2;
-  --text-secondary: #8E8E8E;
-  --text-muted: #5E5E5E;
+  --color-lunar-data-text: #F2F2F2;
+  --color-lunar-data-muted: #5E5E5E;
+
+  --bg-primary: #1C1C1C;
+  --surface-primary: #262626;
+  --surface-secondary: #2B2B2B;
+  --surface-elevated: #303030;
+  --border-subtle: #383838;
+  --text-primary: #FFFFFF;
+  --text-secondary: #B5B5B5;
+  --text-muted: #8A8A8A;
   --accent-white: #FFFFFF;
   --semantic-healthy: #2EB872;
   --semantic-warning: #EAB308;
   --semantic-critical: #E5484D;
   --semantic-ai: #A6A1B8;
 
+  --lunar-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --lunar-card-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --lunar-scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --lunar-scrollbar-thumb-hover: rgba(255, 255, 255, 0.26);
+
   color-scheme: dark;
 }
 
+/* ---------- Light theme: monochrome with subtle purple ---------- */
 html[data-theme="light"],
 html.light {
-  --color-lunar-bg: #F6F8FA;
+  --color-lunar-bg: #FFFFFF;
+  --color-lunar-bg-2: #F5F5F5;
   --color-lunar-surface: #FFFFFF;
-  --color-lunar-surface-2: #EEF1F5;
-  --color-lunar-elevated: #E2E6ED;
-  --color-lunar-border: #E1E4E8;
-  --color-lunar-text: #1A1D20;
-  --color-lunar-text-sec: #57606A;
-  --color-lunar-muted: #8C959F;
+  --color-lunar-surface-2: #F5F5F5;
+  --color-lunar-elevated: #FAFAFA;
+  --color-lunar-hover: #F0F0F0;
+  --color-lunar-border: #E5E5E5;
+  --color-lunar-text: #1C1C1C;
+  --color-lunar-text-sec: #666666;
+  --color-lunar-muted: #777777;
+
+  --color-lunar-accent: #5B5992;
+  --color-lunar-accent-strong: #434078;
+  --color-lunar-accent-soft: #C1BDFE;
+  --color-lunar-accent-subtle: #EDEBFA;
+  --color-lunar-on-accent: #FFFFFF;
+  --color-lunar-primary-hover: #1C1C1C;
+
   --color-lunar-white: #0D1117;
+
   --color-lunar-healthy: #1A7F37;
   --color-lunar-warning: #9A6700;
   --color-lunar-critical: #CF222E;
   --color-lunar-ai: #6E40C9;
 
-  --bg-primary: #F6F8FA;
+  --color-lunar-data-text: #1A1D20;
+  --color-lunar-data-muted: #8C959F;
+
+  --bg-primary: #FFFFFF;
   --surface-primary: #FFFFFF;
-  --surface-secondary: #EEF1F5;
-  --surface-elevated: #E2E6ED;
-  --border-subtle: #E1E4E8;
-  --text-primary: #1A1D20;
-  --text-secondary: #57606A;
-  --text-muted: #8C959F;
+  --surface-secondary: #F5F5F5;
+  --surface-elevated: #FAFAFA;
+  --border-subtle: #E5E5E5;
+  --text-primary: #1C1C1C;
+  --text-secondary: #666666;
+  --text-muted: #777777;
   --accent-white: #0D1117;
   --semantic-healthy: #1A7F37;
   --semantic-warning: #9A6700;
   --semantic-critical: #CF222E;
   --semantic-ai: #6E40C9;
+
+  --lunar-card-shadow: 0 1px 2px rgba(28, 28, 28, 0.04);
+  --lunar-card-shadow-hover: 0 2px 8px rgba(28, 28, 28, 0.08);
+  --lunar-scrollbar-thumb: rgba(28, 28, 28, 0.18);
+  --lunar-scrollbar-thumb-hover: rgba(28, 28, 28, 0.32);
 
   color-scheme: light;
 }
@@ -121,87 +188,63 @@ html.widget-window #root {
   background-image: none !important;
 }
 
-/* Matte Dark Black Card Surfaces (Horizon.Gen Theme) */
-.lunar-glass-card {
-  background: linear-gradient(
-    180deg,
-    #1A1A1A 0%,
-    #161616 100%
-  );
-  border: 1px solid var(--color-lunar-border);
-  box-shadow:
-    0 12px 32px -8px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+/* Text selection and native form controls follow the accent. */
+::selection {
+  background: color-mix(in srgb, var(--color-lunar-accent) 32%, transparent);
 }
 
-.lunar-glass-card-interactive {
-  background: linear-gradient(
-    180deg,
-    #1A1A1A 0%,
-    #161616 100%
-  );
-  border: 1px solid var(--color-lunar-border);
-  box-shadow:
-    0 12px 32px -8px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+input,
+textarea,
+select {
+  accent-color: var(--color-lunar-accent);
+  caret-color: var(--color-lunar-accent);
 }
 
-.lunar-glass-card-interactive:hover {
-  background: linear-gradient(
-    145deg,
-    rgba(38, 38, 38, 0.72) 0%,
-    rgba(24, 24, 24, 0.58) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow:
-    0 16px 36px -6px rgba(0, 0, 0, 0.68),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+/*
+ * Keyboard focus ring. Kept in the base layer so any explicit `outline-none`
+ * utility on a component still wins.
+ */
+@layer base {
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-lunar-accent);
+    outline-offset: 2px;
+  }
 }
 
-.lunar-glass-sub {
-  background: var(--color-lunar-surface);
-  border: 1px solid var(--color-lunar-border);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+/* ---------- Card surfaces (shared by both themes) ---------- */
+/* Layered so selected-state utilities (border-*, bg-*) can override them. */
+@layer components {
+  .lunar-glass-card {
+    background: var(--color-lunar-surface);
+    border: 1px solid var(--color-lunar-border);
+    box-shadow: var(--lunar-card-shadow);
+  }
+
+  .lunar-glass-card-interactive {
+    background: var(--color-lunar-surface);
+    border: 1px solid var(--color-lunar-border);
+    box-shadow: var(--lunar-card-shadow);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .lunar-glass-card-interactive:hover {
+    background: var(--color-lunar-surface);
+    border-color: color-mix(in srgb, var(--color-lunar-accent) 45%, var(--color-lunar-border));
+    box-shadow: var(--lunar-card-shadow-hover);
+  }
+
+  .lunar-glass-sub {
+    background: var(--color-lunar-surface-2);
+    border: 1px solid var(--color-lunar-border);
+    box-shadow: none;
+  }
 }
 
-/* Crisp Clean Card Surfaces (Light Theme) */
-html.light .lunar-glass-card,
-html[data-theme="light"] .lunar-glass-card {
-  background: #FFFFFF;
-  border: 1px solid var(--color-lunar-border);
-  box-shadow:
-    0 4px 20px -2px rgba(15, 23, 42, 0.05),
-    0 1px 3px 0 rgba(15, 23, 42, 0.03);
-}
-
-html.light .lunar-glass-card-interactive,
-html[data-theme="light"] .lunar-glass-card-interactive {
-  background: #FFFFFF;
-  border: 1px solid var(--color-lunar-border);
-  box-shadow:
-    0 4px 20px -2px rgba(15, 23, 42, 0.05),
-    0 1px 3px 0 rgba(15, 23, 42, 0.03);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-html.light .lunar-glass-card-interactive:hover,
-html[data-theme="light"] .lunar-glass-card-interactive:hover {
-  background: #FFFFFF;
-  border-color: #CBD5E1;
-  box-shadow:
-    0 10px 28px -4px rgba(15, 23, 42, 0.08),
-    0 2px 8px -1px rgba(15, 23, 42, 0.05);
-}
-
-html.light .lunar-glass-sub,
-html[data-theme="light"] .lunar-glass-sub {
-  background: var(--color-lunar-surface-2);
-  border: 1px solid var(--color-lunar-border);
-  box-shadow: none;
-}
-
-/* Scrollbars */
+/* ---------- Scrollbars ---------- */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -212,20 +255,10 @@ html[data-theme="light"] .lunar-glass-sub {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--lunar-scrollbar-thumb);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-html.light ::-webkit-scrollbar-thumb,
-html[data-theme="light"] ::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.16);
-}
-
-html.light ::-webkit-scrollbar-thumb:hover,
-html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 23, 42, 0.28);
+  background: var(--lunar-scrollbar-thumb-hover);
 }

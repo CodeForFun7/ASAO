@@ -75,7 +75,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
             type="button"
             onClick={onCancel}
             aria-label="Close"
-            className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-lunar-muted hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -187,7 +187,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3.5 py-2 rounded text-xs font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-elevated transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded text-xs font-medium text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -195,7 +195,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
             type="button"
             disabled={changeCount === 0}
             onClick={onConfirm}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium border transition-colors cursor-pointer bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-text disabled:opacity-45 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-medium border transition-colors cursor-pointer bg-lunar-white text-lunar-bg border-lunar-white hover:bg-lunar-primary-hover disabled:opacity-45 disabled:cursor-not-allowed"
           >
             {dryRun ? <FlaskConical className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
             <span>{dryRun ? "Show preview" : "Make changes"}</span>

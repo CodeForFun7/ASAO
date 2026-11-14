@@ -34,7 +34,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({
       onClick={onSelect}
       className={`rounded border px-3 py-2.5 transition-colors cursor-pointer ${
         isSelected
-          ? "bg-lunar-elevated border-lunar-white/25"
+          ? "bg-lunar-accent-subtle border-lunar-accent/50"
           : "bg-lunar-bg/70 hover:bg-lunar-surface-2 border-lunar-border"
       }`}
     >

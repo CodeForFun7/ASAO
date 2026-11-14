@@ -61,7 +61,7 @@ export const ProcessAttention: React.FC<ProcessAttentionProps> = ({
               <div
                 key={proc.pid}
                 onClick={() => onInspectProcess(proc.pid)}
-                className="flex items-center justify-between px-2 py-1 rounded bg-lunar-bg/70 hover:bg-lunar-elevated border border-lunar-border/60 text-[11px] font-mono cursor-pointer transition-colors"
+                className="flex items-center justify-between px-2 py-1 rounded bg-lunar-bg/70 hover:bg-lunar-hover border border-lunar-border/60 text-[11px] font-mono cursor-pointer transition-colors"
               >
                 <span className="text-lunar-text truncate max-w-[160px]">
                   {proc.name}
