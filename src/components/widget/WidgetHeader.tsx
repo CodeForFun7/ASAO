@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
   MoreHorizontal,
+  Minimize2,
   X,
   ExternalLink,
   Settings,
 } from "lucide-react";
 import { hideWidget, openMainWindow } from "../../services/widget";
 
-export const WidgetHeader: React.FC = () => {
+export const WidgetHeader: React.FC<{ onCollapse: () => void }> = ({ onCollapse }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -73,6 +74,15 @@ export const WidgetHeader: React.FC = () => {
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={onCollapse}
+          className="w-6 h-6 rounded flex items-center justify-center text-lunar-text-sec hover:text-lunar-white hover:bg-lunar-hover transition-colors cursor-pointer"
+          title="Collapse to icon"
+        >
+          <Minimize2 className="w-3.5 h-3.5" />
+        </button>
 
         <button
           type="button"

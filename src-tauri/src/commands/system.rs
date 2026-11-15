@@ -160,6 +160,7 @@ pub fn update_settings(
     new_settings.widget_opacity = new_settings.widget_opacity.clamp(60, 100);
     new_settings.residual_min_age_days =
         crate::residual::sanitize_min_age_days(new_settings.residual_min_age_days);
+    new_settings.cal_voice = crate::settings::sanitize_cal_voice(&new_settings.cal_voice);
 
     {
         let mut guard = state

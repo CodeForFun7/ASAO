@@ -1,7 +1,8 @@
 import React from "react";
+import { openUrl } from "@tauri-apps/plugin-opener";
 
 // Small Markdown renderer for Cal's answers: headings, paragraphs, lists, tables,
-// block quotes, fenced code, inline code, bold, italic and links (shown as text).
+// block quotes, fenced code, inline code, bold, italic and links (web links open in the browser).
 // It builds React elements, so model output can never inject HTML.
 
 type Block =
@@ -121,10 +122,26 @@ function inline(text: string): React.ReactNode[] {
       out.push(<em key={key++}>{inline(token.slice(1, -1))}</em>);
     } else {
       const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
+      const href = m?.[2] ?? "";
       out.push(
-        <span key={key++} className="underline decoration-lunar-muted underline-offset-2" title={m?.[2]}>
-          {m?.[1] ?? token}
-        </span>
+        /^https?:\/\//i.test(href) ? (
+          <a
+            key={key++}
+            href={href}
+            title={href}
+            onClick={(e) => {
+              e.preventDefault();
+              void openUrl(href).catch(() => {});
+            }}
+            className="text-lunar-accent underline decoration-lunar-accent/50 underline-offset-2 hover:decoration-lunar-accent cursor-pointer"
+          >
+            {m?.[1] ?? token}
+          </a>
+        ) : (
+          <span key={key++} className="underline decoration-lunar-muted underline-offset-2" title={href}>
+            {m?.[1] ?? token}
+          </span>
+        )
       );
     }
     last = start + token.length;

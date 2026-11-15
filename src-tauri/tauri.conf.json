@@ -18,25 +18,27 @@
         "height": 840,
         "minWidth": 1024,
         "minHeight": 680,
-        "decorations": false
+        "decorations": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
       },
       {
         "label": "widget",
         "title": "Cal Companion",
         "url": "index.html?window=widget",
         "width": 380,
-        "height": 480,
-        "minWidth": 280,
-        "maxWidth": 380,
-        "minHeight": 320,
-        "maxHeight": 480,
+        "height": 600,
+        "minWidth": 300,
+        "maxWidth": 480,
+        "minHeight": 420,
+        "maxHeight": 760,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "visible": false,
         "resizable": true,
-        "maximizable": false
+        "maximizable": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
       }
     ],
     "security": {

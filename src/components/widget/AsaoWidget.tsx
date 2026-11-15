@@ -1,11 +1,13 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useWidgetStore } from "../../stores/widget-store";
+import { useVoiceStore } from "../../stores/voice-store";
 import { WidgetHeader } from "./WidgetHeader";
 import { SystemCondition } from "./SystemCondition";
 import { SystemMetrics } from "./SystemMetrics";
-import { RecommendationCard } from "./RecommendationCard";
-import { openMainWindow } from "../../services/widget";
+import { WidgetChat } from "./WidgetChat";
+import { getWidgetCollapsed, openMainWindow, setWidgetCollapsed } from "../../services/widget";
+import { CollapsedWidget } from "./CollapsedWidget";
 import { getEffectiveTheme } from "../../services/theme";
 
 type ResizeDirection =
@@ -24,6 +26,16 @@ export const AsaoWidget: React.FC = () => {
   const history = useWidgetStore((s) => s.history);
 
   const initializeWidget = useWidgetStore((s) => s.initializeWidget);
+  const [collapsed, setCollapsed] = useState(false);
+
+  // The window may already be collapsed when this page reloads.
+  useEffect(() => {
+    getWidgetCollapsed().then(setCollapsed, () => {});
+  }, []);
+
+  const toggleCollapsed = (next: boolean) => {
+    setWidgetCollapsed(next).then(setCollapsed, () => {});
+  };
 
   useEffect(() => {
     let cleanup: (() => void) | undefined;
@@ -43,6 +55,9 @@ export const AsaoWidget: React.FC = () => {
     };
   }, [initializeWidget]);
 
+  // Voice for the widget's own mic button. "Hey Cal" stays in the main window.
+  useEffect(() => useVoiceStore.getState().start({ widget: true }), []);
+
   const startResize = (dir: ResizeDirection) => (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -59,12 +74,10 @@ export const AsaoWidget: React.FC = () => {
     ? `rgba(255, 255, 255, ${opacityAlpha})`
     : `rgba(28, 28, 28, ${opacityAlpha})`;
   const condition = telemetry?.condition ?? "GOOD";
-  const recommendationsList =
-    telemetry?.recommendations && telemetry.recommendations.length > 0
-      ? telemetry.recommendations
-      : telemetry?.recommendation
-      ? [telemetry.recommendation]
-      : [];
+
+  if (collapsed) {
+    return <CollapsedWidget onExpand={() => toggleCollapsed(false)} />;
+  }
 
   return (
     <div
@@ -108,9 +121,9 @@ export const AsaoWidget: React.FC = () => {
       />
 
       {/* Draggable Header */}
-      <WidgetHeader />
+      <WidgetHeader onCollapse={() => toggleCollapsed(true)} />
 
-        <div className="flex-1 min-h-0 flex flex-col justify-between p-3.5 space-y-2.5 overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col justify-between p-3 space-y-2 overflow-hidden">
           {/* Strain Indicator */}
           <SystemCondition
             condition={condition}
@@ -129,8 +142,8 @@ export const AsaoWidget: React.FC = () => {
             history={history}
           />
 
-          {/* Auto-Scrolling Recommendations Card with Notification Count Badge */}
-          <RecommendationCard recommendations={recommendationsList} />
+          {/* Cal chat */}
+          <WidgetChat />
 
           {/* Bottom Process Count Bar */}
           <div

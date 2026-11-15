@@ -3,6 +3,31 @@
 import os
 from pathlib import Path
 
+# Server secrets such as TAVILY_API_KEY live in the project's .env file (or the real
+# environment, which wins). Read once at import, before anything asks for them.
+ENV_FILE = Path(os.environ.get("ASAO_ENV_FILE") or Path(__file__).resolve().parents[2] / ".env")
+
+
+def load_env_file(path: Path = ENV_FILE) -> None:
+    """Minimal .env reader: KEY=value lines, # comments, optional quotes. Never overrides."""
+    try:
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.removeprefix("export ").split("=", 1)
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if key and value and key not in os.environ:
+            os.environ[key] = value
+
+
+load_env_file()
+
 # Tauri's app data folder for identifier com.asao.app (see src-tauri/tauri.conf.json).
 APP_IDENTIFIER = "com.asao.app"
 

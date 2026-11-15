@@ -181,6 +181,8 @@ pub fn run() {
             show_widget,
             hide_widget,
             toggle_widget,
+            commands::widget_collapse::set_widget_collapsed,
+            commands::widget_collapse::get_widget_collapsed,
             open_main_window,
             start_monitoring,
             stop_monitoring,

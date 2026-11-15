@@ -24,7 +24,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Listener, Manager};
 
 use crate::commands::agent::{self, AgentProgress, DuplicateRequest, SearchFilesRequest, EVENT_AGENT_PROGRESS};
-use crate::commands::{apps, history, process, residual, startup, storage, system, AppMonitoringState};
+use crate::commands::{apps, history, process, residual, screen, startup, storage, system, AppMonitoringState};
 
 const FIRST_PORT: u16 = 8766;
 const MAX_BODY_BYTES: u64 = 2 * 1024 * 1024;
@@ -386,6 +386,12 @@ fn dispatch(app: &AppHandle, name: &str, args: Value, op: Option<String>) -> Res
         "history.compare" => {
             let a: history::CompareArgs = parse(args)?;
             to_value(history::compare(&state(), a)?)
+        }
+
+        // Screenshot for "look at my screen"
+        "screen.capture" => {
+            let a: screen::CaptureArgs = parse(args)?;
+            to_value(screen::capture(app, a)?)
         }
 
         _ => Err(Failure::Unknown),

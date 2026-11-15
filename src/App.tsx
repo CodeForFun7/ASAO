@@ -13,6 +13,7 @@ import { WidgetSettings } from "./components/widget/WidgetSettings";
 import { NyraChat } from "./pages/NyraChat";
 import { useProcessStore } from "./stores/process-store";
 import { useStorageStore } from "./stores/storage-store";
+import { useVoiceStore } from "./stores/voice-store";
 import type { AppRoute } from "./types/process";
 
 function isDedicatedWidgetWindow(): boolean {
@@ -58,6 +59,8 @@ function App() {
     let unlistenNav: (() => void) | undefined;
     let unlistenInspect: (() => void) | undefined;
     let mounted = true;
+    // Voice runs in the main window only, so "Hey Cal" works on every page.
+    const stopVoice = useVoiceStore.getState().start();
 
     void initializeMonitoring().then((unlisten) => {
       if (mounted) {
@@ -120,6 +123,7 @@ function App() {
 
     return () => {
       mounted = false;
+      stopVoice();
       if (cleanupMonitoring) cleanupMonitoring();
       if (unlistenNav) unlistenNav();
       if (unlistenInspect) unlistenInspect();
