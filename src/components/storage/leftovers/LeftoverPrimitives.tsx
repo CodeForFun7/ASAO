@@ -12,7 +12,7 @@ interface CheckboxProps {
   onToggle: () => void;
 }
 
-/** Small checkbox in the same white-on-dark style as ASAO's toggles. */
+/** Small checkbox in the same white-on-dark style as Cal's toggles. */
 export const LeftoverCheckbox: React.FC<CheckboxProps> = ({ state, disabled, label, onToggle }) => (
   <button
     type="button"

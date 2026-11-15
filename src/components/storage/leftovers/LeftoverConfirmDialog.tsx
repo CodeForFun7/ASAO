@@ -94,7 +94,7 @@ export const LeftoverConfirmDialog: React.FC<LeftoverConfirmDialogProps> = ({
             <div className="flex items-start gap-2.5 p-3 rounded-lg bg-lunar-bg border border-lunar-border">
               <FlaskConical className="w-4 h-4 text-lunar-text-sec shrink-0 mt-0.5" />
               <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-                Dry run is on. ASAO runs every safety check and writes what it would remove to the dry-run
+                Dry run is on. Cal runs every safety check and writes what it would remove to the dry-run
                 log. Nothing is deleted and no administrator prompt appears.
               </p>
             </div>
@@ -172,7 +172,7 @@ export const LeftoverConfirmDialog: React.FC<LeftoverConfirmDialogProps> = ({
           </div>
 
           <p className="text-[10px] text-lunar-muted leading-relaxed">
-            Right before removing each folder, ASAO checks again that its app is still uninstalled and that no
+            Right before removing each folder, Cal checks again that its app is still uninstalled and that no
             program is using it. Anything that fails is skipped and listed in the report.
           </p>
         </div>

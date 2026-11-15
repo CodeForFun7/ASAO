@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "ASAO",
+        "title": "Cal",
         "width": 1320,
         "height": 840,
         "minWidth": 1024,
@@ -22,7 +22,7 @@
       },
       {
         "label": "widget",
-        "title": "ASAO Companion",
+        "title": "Cal Companion",
         "url": "index.html?window=widget",
         "width": 380,
         "height": 480,

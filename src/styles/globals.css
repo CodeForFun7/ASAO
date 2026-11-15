@@ -272,3 +272,13 @@ select {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--lunar-scrollbar-thumb-hover);
 }
+
+/* Brand logo: show the variant for the active theme. */
+.brand-logo-light { display: none; }
+html[data-theme="light"] .brand-logo-dark { display: none; }
+html[data-theme="light"] .brand-logo-light { display: block; }
+
+/* Brand label: show the variant for the active theme. */
+.brand-label-light { display: none; }
+html[data-theme="light"] .brand-label-dark { display: none; }
+html[data-theme="light"] .brand-label-light { display: block; }

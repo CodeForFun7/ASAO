@@ -103,7 +103,7 @@ export function inPreset(item: BloatItem, appIds: string[]): boolean {
   return Boolean(pkg && appIds.some((id) => pkg.includes(id.toLowerCase())));
 }
 
-/** Items ASAO recommends removing: selectable, and the database says Remove. */
+/** Items Cal recommends removing: selectable, and the database says Remove. */
 export const isRecommended = (i: BloatItem) => i.selectable && i.recommendation === "remove";
 
 export const selectedItems = (s: Pick<BloatStoreState, "result" | "selected">): BloatItem[] =>

@@ -92,7 +92,7 @@ export const BloatDetails: React.FC<BloatDetailsProps> = ({ item, onClose }) => 
         <div className="flex-1 overflow-y-auto p-4 space-y-5 divide-y divide-lunar-border/30">
           <Section title="What it is">
             <p className="text-xs text-lunar-text leading-relaxed">
-              {item.whatItDoes ?? "ASAO has no description for it."}
+              {item.whatItDoes ?? "Cal has no description for it."}
             </p>
             <div className="flex items-center gap-2 flex-wrap">
               {item.category && <CategoryChip category={item.category} />}
@@ -135,7 +135,7 @@ export const BloatDetails: React.FC<BloatDetailsProps> = ({ item, onClose }) => 
             </div>
           </Section>
 
-          <Section title="What ASAO would change">
+          <Section title="What Cal would change">
             {item.selectable ? (
               <ol className="space-y-1">
                 {item.plannedChanges.map((c, i) => (
@@ -147,7 +147,7 @@ export const BloatDetails: React.FC<BloatDetailsProps> = ({ item, onClose }) => 
               </ol>
             ) : (
               <p className="text-xs text-lunar-text-sec leading-relaxed">
-                Nothing. ASAO only changes items rated Safe to remove or Usually safe.
+                Nothing. Cal only changes items rated Safe to remove or Usually safe.
               </p>
             )}
           </Section>
@@ -160,7 +160,7 @@ export const BloatDetails: React.FC<BloatDetailsProps> = ({ item, onClose }) => 
 
           <Section title="What depends on it">
             <p className="text-xs text-lunar-text leading-relaxed">
-              {item.dependents.length > 0 ? item.dependents.join(", ") : "Nothing ASAO could find."}
+              {item.dependents.length > 0 ? item.dependents.join(", ") : "Nothing Cal could find."}
             </p>
           </Section>
 
@@ -206,7 +206,7 @@ export const BloatDetails: React.FC<BloatDetailsProps> = ({ item, onClose }) => 
             <div className="flex items-start gap-2.5">
               <Wrench className="w-3.5 h-3.5 text-lunar-text-sec shrink-0 mt-0.5" />
               <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-                {item.source ?? "Not in ASAO's list. The impact score is measured on this PC."}
+                {item.source ?? "Not in Cal's list. The impact score is measured on this PC."}
               </p>
             </div>
           </Section>

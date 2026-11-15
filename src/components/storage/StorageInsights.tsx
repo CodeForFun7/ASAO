@@ -145,7 +145,7 @@ export const StorageInsights: React.FC<StorageInsightsProps> = ({
         <div className="flex items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <h2 className="text-[11px] font-mono uppercase tracking-[0.14em] text-lunar-muted">
-              ASAO Insight
+              Cal Insight
             </h2>
           </div>
           {insights.length > 0 && (
@@ -163,7 +163,7 @@ export const StorageInsights: React.FC<StorageInsightsProps> = ({
               No storage issues detected.
             </p>
             <p className="text-xs text-lunar-text-sec mt-1 max-w-xs">
-              ASAO hasn't found anything requiring attention.
+              Cal hasn't found anything requiring attention.
             </p>
           </div>
         ) : (

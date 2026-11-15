@@ -214,13 +214,13 @@ export const NyraChat: React.FC = () => {
 const ServiceStatus: React.FC<{ service: string; bridge: boolean; onRetry: () => void }> = ({ service, bridge, onRetry }) => {
   const ok = service === "online" && bridge;
   const text =
-    service === "offline" ? "Agent offline" : service === "unknown" ? "Connecting…" : bridge ? "Connected" : "ASAO bridge unavailable";
+    service === "offline" ? "Agent offline" : service === "unknown" ? "Connecting…" : bridge ? "Connected" : "Cal bridge unavailable";
   return (
     <button
       type="button"
       onClick={onRetry}
       className="flex items-center gap-1.5 text-[11px] text-lunar-text-sec hover:text-lunar-white"
-      title={ok ? "Cal and ASAO are connected" : "Check again"}
+      title={ok ? "Cal is connected" : "Check again"}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${ok ? "bg-lunar-healthy" : service === "unknown" ? "bg-lunar-muted" : "bg-lunar-warning"}`} />
       {text}

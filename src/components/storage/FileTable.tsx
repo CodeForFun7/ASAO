@@ -82,7 +82,7 @@ export const FileTable: React.FC<FileTableProps> = ({
           Unable to access this location.
         </p>
         <p className="text-xs text-lunar-text-sec mt-1 max-w-sm">
-          ASAO doesn't currently have permission to read this folder.
+          Cal doesn't currently have permission to read this folder.
         </p>
         <button
           type="button"

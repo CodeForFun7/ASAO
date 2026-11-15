@@ -179,7 +179,7 @@ export const DebloatPage: React.FC = () => {
               disabled={busy || dryRunLocked}
               title={
                 dryRunLocked
-                  ? "Preview only is forced on by ASAO's settings or a command-line flag"
+                  ? "Preview only is forced on by Cal's settings or a command-line flag"
                   : "Shows what would change and writes it to a log, without changing anything on this PC"
               }
               className={`inline-flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
@@ -224,7 +224,7 @@ export const DebloatPage: React.FC = () => {
           <FlaskConical className="w-3.5 h-3.5 text-lunar-text-sec shrink-0 mt-0.5" />
           <p className="text-[11px] text-lunar-text-sec leading-relaxed">
             Preview only is on: nothing on this PC will be changed. Removing only shows and logs what would change.{" "}
-            {dryRunLocked ? "It is forced on by ASAO's settings or a command-line flag." : "Turn it off to make real changes."}
+            {dryRunLocked ? "It is forced on by Cal's settings or a command-line flag." : "Turn it off to make real changes."}
           </p>
         </div>
       )}
@@ -235,7 +235,7 @@ export const DebloatPage: React.FC = () => {
           <div className="text-sm font-semibold text-lunar-white">{dryRun ? "Previewing changes" : "Making changes"}</div>
           <div className="text-[11px] text-lunar-text-sec truncate">
             {applyProgress?.current ?? "Starting"}
-            {!dryRun && " · An uninstaller's own window may appear. ASAO waits for it."}
+            {!dryRun && " · An uninstaller's own window may appear. Cal waits for it."}
           </div>
           <div className="h-1.5 rounded-full bg-lunar-border overflow-hidden">
             {applyProgress && applyProgress.total > 0 ? (
@@ -265,7 +265,7 @@ export const DebloatPage: React.FC = () => {
               <div className="text-sm font-semibold text-lunar-white">Scanning this PC</div>
               <div className="text-[11px] text-lunar-text-sec mt-0.5 truncate">
                 {progress?.message ?? "Starting"}
-                {progress?.phase === "sampling" && " (about 30 seconds, you can keep using ASAO)"}
+                {progress?.phase === "sampling" && " (about 30 seconds, you can keep using Cal)"}
               </div>
             </div>
             <button
@@ -293,7 +293,7 @@ export const DebloatPage: React.FC = () => {
           <PackageSearch className="w-8 h-8 text-lunar-muted mb-3 stroke-[1.5]" />
           <p className="text-sm font-medium text-lunar-white">No bloatware scan yet.</p>
           <p className="text-xs text-lunar-text-sec mt-1 max-w-md">
-            ASAO lists preinstalled apps and background services, measures how much each one costs this PC, and
+            Cal lists preinstalled apps and background services, measures how much each one costs this PC, and
             explains whether it is safe to remove. Nothing is changed by scanning.
           </p>
           <button
@@ -339,7 +339,7 @@ export const DebloatPage: React.FC = () => {
                         ? ` and stops ${summary.services} background ${summary.services === 1 ? "service" : "services"}`
                         : ""
                     }${summary.startup > 0 ? ` and ${summary.startup} startup ${summary.startup === 1 ? "app" : "apps"}` : ""}.`
-                  : "Everything ASAO is sure about has already been removed, or is in use."}{" "}
+                  : "Everything Cal is sure about has already been removed, or is in use."}{" "}
                 Checked {result.stats.apps.toLocaleString()} apps and {result.stats.services.toLocaleString()} services.
               </div>
             </div>
@@ -376,10 +376,10 @@ export const DebloatPage: React.FC = () => {
           <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-lunar-surface border border-lunar-border">
             <Info className="w-3.5 h-3.5 text-lunar-text-sec shrink-0 mt-0.5" />
             <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-              ASAO only offers items rated Safe to remove or Usually safe. Anything uncertain, needed or unknown is shown
+              Cal only offers items rated Safe to remove or Usually safe. Anything uncertain, needed or unknown is shown
               for information and is never changed. Windows services are never ticked for you.
               {result.device.orgManaged && ` This PC is managed by an organisation (${result.device.managedReason}), so PC maker tools are kept.`}
-              {!result.device.startupMeasured && " Startup impact is estimated: run ASAO as administrator to use Windows' own measurements."}
+              {!result.device.startupMeasured && " Startup impact is estimated: run Cal as administrator to use Windows' own measurements."}
             </p>
           </div>
 
@@ -489,7 +489,7 @@ export const DebloatPage: React.FC = () => {
               </p>
               {tab === "recommended" && (
                 <p className="text-xs text-lunar-text-sec mt-1 max-w-md">
-                  Look under All apps, Services and Startup to see everything ASAO checked and why it was kept.
+                  Look under All apps, Services and Startup to see everything Cal checked and why it was kept.
                 </p>
               )}
             </div>

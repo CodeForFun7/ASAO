@@ -81,14 +81,14 @@ export const METHOD_LABELS: Record<RemovalMethod, string> = {
 export const USAGE_SOURCE_LABELS: Record<UsageSource, string> = {
   "launch-record": "Windows' record of programs you launched",
   prefetch: "Windows Prefetch",
-  "asao-monitor": "ASAO saw it running",
+  "asao-monitor": "Cal saw it running",
 };
 
 /** What happens when the user confirms, in plain words. */
 export function methodExplanation(method: RemovalMethod, name: string): string {
   switch (method) {
     case "uninstaller":
-      return `${name}'s own uninstaller opens. Follow its steps. ASAO notices when the app is gone.`;
+      return `${name}'s own uninstaller opens. Follow its steps. Cal notices when the app is gone.`;
     case "msi-product":
       return `Windows Installer removes ${name}. Windows may ask for administrator permission.`;
     case "windows-settings":

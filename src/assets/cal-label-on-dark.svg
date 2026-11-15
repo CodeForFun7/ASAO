@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 150" shape-rendering="crispEdges" role="img" aria-label="CAL">
+  <g fill="#C0B9FD">
+    <!-- C -->
+    <rect x="28" y="0" width="87" height="29"/>
+    <rect x="0" y="29" width="115" height="9"/>
+    <rect x="0" y="29" width="40" height="91"/>
+    <rect x="0" y="110" width="115" height="10"/>
+    <rect x="28" y="120" width="87" height="30"/>
+    <!-- A -->
+    <rect x="170" y="0" width="66" height="30"/>
+    <rect x="143" y="29" width="118" height="9"/>
+    <rect x="143" y="29" width="40" height="121"/>
+    <rect x="222" y="29" width="39" height="121"/>
+    <rect x="183" y="69" width="39" height="41"/>
+    <!-- L -->
+    <rect x="290" y="0" width="39" height="150"/>
+    <rect x="290" y="110" width="102" height="40"/>
+  </g>
+</svg>

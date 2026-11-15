@@ -114,7 +114,7 @@ export const TweaksView: React.FC<TweaksViewProps> = ({ tweaks, selected, groupC
       <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-lunar-surface border border-lunar-border">
         <Info className="w-3.5 h-3.5 text-lunar-text-sec shrink-0 mt-0.5" />
         <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-          Windows settings from Win11Debloat. Each one imports a registry file; ASAO backs up the exact values it
+          Windows settings from Win11Debloat. Each one imports a registry file; Cal backs up the exact values it
           replaces, so every change can be undone from Recent changes. Ticked ones are Win11Debloat's default
           selection. Windows Update and System tweaks are not offered.
         </p>

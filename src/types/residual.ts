@@ -35,7 +35,7 @@ export interface ResidualCandidate {
   matchedAppName: string | null;
   orphanKind: OrphanKind | null;
   removedOnMs: number | null;
-  /** Last time the matched app was run, when that is how ASAO knows it is gone. */
+  /** Last time the matched app was run, when that is how Cal knows it is gone. */
   lastRunMs: number | null;
   newestModifiedMs: number | null;
   sizeBytes: number | null;

@@ -41,7 +41,7 @@ class DeterministicRecommendationService implements RecommendationService {
         "Notification" in window &&
         Notification.permission === "granted"
       ) {
-        new Notification("ASAO System Notice", {
+        new Notification("Cal System Notice", {
           body: rec.message,
           silent: true,
         });

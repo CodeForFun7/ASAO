@@ -66,7 +66,7 @@ export const AuditLogPage: React.FC = () => {
         <div>
           <h1 className="text-base font-semibold text-lunar-white">Audit log</h1>
           <p className="text-xs text-lunar-text-sec mt-1">
-            Every change made through ASAO, newest first. Restore puts a change back when ASAO kept what it needs.
+            Every change made through Cal, newest first. Restore puts a change back when Cal kept what it needs.
           </p>
         </div>
         <button type="button" onClick={() => void load()} disabled={loading} className={restoreButtonClass}>

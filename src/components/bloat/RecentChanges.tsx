@@ -18,7 +18,7 @@ export const RecentChanges: React.FC<RecentChangesProps> = ({ batches, undoing, 
         <History className="w-8 h-8 text-lunar-muted mb-3 stroke-[1.5]" />
         <p className="text-sm font-medium text-lunar-white">No changes yet.</p>
         <p className="text-xs text-lunar-text-sec mt-1 max-w-md">
-          Changes ASAO makes here are listed with a way to undo each one. Previews are only written to the log.
+          Changes Cal makes here are listed with a way to undo each one. Previews are only written to the log.
         </p>
       </div>
     );

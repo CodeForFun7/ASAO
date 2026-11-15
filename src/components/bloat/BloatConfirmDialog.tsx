@@ -86,7 +86,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
             <div className="flex items-start gap-2.5 p-3 rounded-lg bg-lunar-bg border border-lunar-border">
               <FlaskConical className="w-4 h-4 text-lunar-text-sec shrink-0 mt-0.5" />
               <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-                Preview only is on. ASAO checks everything below and writes what it would change to the preview log.
+                Preview only is on. Cal checks everything below and writes what it would change to the preview log.
                 Nothing is uninstalled or disabled, and no administrator prompt appears.
               </p>
             </div>
@@ -110,7 +110,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
 
           {plan.actions.some((a) => a.kind.type === "apply-tweak") && (
             <p className="text-[11px] text-lunar-text-sec leading-relaxed px-1">
-              Settings are changed by importing Win11Debloat's registry files. ASAO first backs up the exact values
+              Settings are changed by importing Win11Debloat's registry files. Cal first backs up the exact values
               each one replaces, so Undo in Recent changes puts them back.
             </p>
           )}
@@ -119,7 +119,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
             <div className="flex items-start gap-2.5 p-3 rounded-lg bg-lunar-warning/10 border border-lunar-warning/30">
               <AlertTriangle className="w-4 h-4 text-lunar-warning shrink-0 mt-0.5" />
               <div className="text-[11px] text-lunar-text leading-relaxed">
-                <span className="font-semibold">ASAO can't undo these automatically:</span> {plan.notUndoable.join(", ")}.
+                <span className="font-semibold">Cal can't undo these automatically:</span> {plan.notUndoable.join(", ")}.
                 Their own uninstallers run, and their windows may appear. To get them back, reinstall them from the
                 publisher or go back to the restore point.
               </div>
@@ -131,7 +131,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
               <div className="flex items-start gap-2.5">
                 <LifeBuoy className="w-4 h-4 text-lunar-text-sec shrink-0 mt-0.5" />
                 <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-                  ASAO creates a System Restore point first. Windows makes at most one a day, so if one was made in the
+                  Cal creates a System Restore point first. Windows makes at most one a day, so if one was made in the
                   last 24 hours, that one is your fallback. If System Protection is off, no restore point can be made.
                 </p>
               </div>
@@ -142,7 +142,7 @@ export const BloatConfirmDialog: React.FC<BloatConfirmDialogProps> = ({
                   onToggle={() => onSetContinueWithoutRestorePoint(!continueWithoutRestorePoint)}
                 />
                 <span className="text-[11px] text-lunar-text">
-                  If no restore point can be made, continue anyway (otherwise ASAO stops before changing anything)
+                  If no restore point can be made, continue anyway (otherwise Cal stops before changing anything)
                 </span>
               </label>
             </div>

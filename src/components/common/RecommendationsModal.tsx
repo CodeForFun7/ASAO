@@ -323,7 +323,7 @@ export const RecButtonAndModal: React.FC<RecButtonAndModalProps> = ({
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lunar-surface hover:bg-lunar-hover text-[11px] font-medium text-lunar-text-sec hover:text-lunar-white border border-lunar-border transition-colors cursor-pointer"
                               >
                                 <ExternalLink className="w-3 h-3" />
-                                <span>Locate in ASAO</span>
+                                <span>Locate in Cal</span>
                               </button>
                             )}
                           </>

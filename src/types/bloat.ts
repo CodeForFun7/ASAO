@@ -198,12 +198,12 @@ export const SAFETY_LABELS: Record<BloatSafety, string> = {
 };
 
 export const SAFETY_HELP: Record<BloatSafety, string> = {
-  safe: "ASAO's list says it can go, nothing depends on it, and it is easy to reinstall",
+  safe: "Cal's list says it can go, nothing depends on it, and it is easy to reinstall",
   "usually-safe": "Nothing in Windows needs it, but some people use it",
-  caution: "Something may rely on it, so ASAO will not change it",
+  caution: "Something may rely on it, so Cal will not change it",
   "not-recommended": "Windows, your hardware or your security needs it",
   protected: "Windows does not allow removing it",
-  "not-rated": "Not in ASAO's list, so ASAO makes no recommendation and will not change it",
+  "not-rated": "Not in Cal's list, so Cal makes no recommendation and will not change it",
 };
 
 export const CATEGORY_LABELS: Record<BloatCategory, string> = {

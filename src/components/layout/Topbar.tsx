@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Minus, Square, Copy, X } from "lucide-react";
+import { BrandLogo } from "../common/BrandLogo";
+import { BrandLabel } from "../common/BrandLabel";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   closeWindow,
@@ -47,15 +49,13 @@ export const Topbar: React.FC = () => {
       }}
       className="h-11 bg-lunar-bg-2 border-b border-lunar-border pl-5 flex items-center justify-between shrink-0 select-none"
     >
-      {/* Left: ASAO Brand */}
+      {/* Left: Cal Brand */}
       <div
         data-tauri-drag-region
         className="flex items-center w-48 pointer-events-none"
       >
-        <img src="/logo.png" alt="" className="w-5 h-5 mr-2" />
-        <span className="text-sm font-semibold tracking-wider text-lunar-white">
-          ASAO
-        </span>
+        <BrandLogo className="w-5 h-5 mr-2" />
+        <BrandLabel className="h-3.5 w-auto" />
       </div>
 
       {/* Right: Window Controls */}

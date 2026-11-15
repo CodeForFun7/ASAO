@@ -3,7 +3,7 @@ import type { AuditPage, RestoreResult } from "../types/audit";
 
 export const AUDIT_PAGE_SIZE = 100;
 
-/** Changes made through ASAO, newest first. */
+/** Changes made through Cal, newest first. */
 export async function listAuditEntries(limit = AUDIT_PAGE_SIZE, offset = 0): Promise<AuditPage> {
   return invoke<AuditPage>("audit_list", { limit, offset });
 }

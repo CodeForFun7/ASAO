@@ -95,7 +95,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
               type="button"
               onClick={handleViewItem}
               className="inline-flex items-center gap-1 text-[10px] text-lunar-text-sec hover:text-lunar-white transition-colors cursor-pointer shrink-0"
-              title={`Open ${categoryBadge.toLowerCase()} in ASAO`}
+              title={`Open ${categoryBadge.toLowerCase()} in Cal`}
             >
               <span>View</span>
               <ExternalLink className="w-2.5 h-2.5" />

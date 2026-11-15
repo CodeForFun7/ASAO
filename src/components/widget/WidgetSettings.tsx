@@ -122,7 +122,7 @@ export const WidgetSettings: React.FC = () => {
           Settings
         </h1>
         <p className="text-xs text-lunar-text-sec mt-0.5">
-          Configure ASAO system startup, desktop companion widget, and telemetry preferences.
+          Configure Cal system startup, desktop companion widget, and telemetry preferences.
         </p>
       </div>
 

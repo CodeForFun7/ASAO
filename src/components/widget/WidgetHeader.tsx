@@ -29,7 +29,7 @@ export const WidgetHeader: React.FC = () => {
       {/* Brand */}
       <div className="flex items-center gap-2">
         <div data-tauri-drag-region className="flex items-center pointer-events-none">
-          <span className="text-xs font-semibold tracking-[0.18em] text-lunar-white">ASAO</span>
+          <span className="text-xs font-semibold tracking-[0.18em] text-lunar-white">Cal</span>
         </div>
       </div>
 

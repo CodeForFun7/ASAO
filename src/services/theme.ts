@@ -1,3 +1,6 @@
+import logoDark from "../assets/logo-dark.png";
+import logoLight from "../assets/logo-light.png";
+
 export type ThemeMode = "dark" | "light" | "system";
 
 const STORAGE_KEY = "asao-theme";
@@ -58,7 +61,22 @@ export function applyTheme(mode: ThemeMode) {
   }
 
   setupMediaQueryListener();
+  void syncWindowIcon(effective);
 }
+
+/** Taskbar / window icon follows the effective theme (main window only). */
+async function syncWindowIcon(effective: "dark" | "light") {
+  try {
+    const { getCurrentWindow } = await import("@tauri-apps/api/window");
+    const win = getCurrentWindow();
+    if (win.label !== "main") return;
+    const bytes = await (await fetch(effective === "light" ? logoLight : logoDark)).arrayBuffer();
+    await win.setIcon(new Uint8Array(bytes));
+  } catch {
+    // Not running inside Tauri, or icon permission missing.
+  }
+}
+
 
 function setupMediaQueryListener() {
   if (mediaQueryListenerAttached || typeof window === "undefined" || !window.matchMedia) {

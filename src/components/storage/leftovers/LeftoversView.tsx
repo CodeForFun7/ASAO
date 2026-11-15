@@ -212,7 +212,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
           <PackageSearch className="w-8 h-8 text-lunar-muted mb-3 stroke-[1.5]" />
           <p className="text-sm font-medium text-lunar-white">No leftover scan yet.</p>
           <p className="text-xs text-lunar-text-sec mt-1 max-w-md">
-            ASAO checks Program Files, ProgramData and your AppData folders for folders that no installed app owns.
+            Cal checks Program Files, ProgramData and your AppData folders for folders that no installed app owns.
           </p>
           <button
             type="button"
@@ -247,7 +247,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
             <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-lunar-warning/10 border border-lunar-warning/30">
               <AlertTriangle className="w-3.5 h-3.5 text-lunar-warning shrink-0 mt-0.5" />
               <p className="text-[11px] text-lunar-text leading-relaxed">
-                ASAO could not read services and scheduled tasks. You can review folders, but removal is blocked
+                Cal could not read services and scheduled tasks. You can review folders, but removal is blocked
                 until a scan can check them.
               </p>
             </div>
@@ -258,7 +258,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
               <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-lunar-surface border border-lunar-border">
                 <Info className="w-3.5 h-3.5 text-lunar-text-sec shrink-0 mt-0.5" />
                 <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-                  ASAO found {result.stats.removedFromEvidence} {result.stats.removedFromEvidence === 1 ? "app" : "apps"} that
+                  Cal found {result.stats.removedFromEvidence} {result.stats.removedFromEvidence === 1 ? "app" : "apps"} that
                   were uninstalled before it started tracking, from the Windows Installer log and the record of programs
                   you have launched. Their folders are matched by name. Folders of apps you uninstall from now on are
                   matched too.
@@ -270,7 +270,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
             <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-lunar-surface border border-lunar-border">
               <Info className="w-3.5 h-3.5 text-lunar-text-sec shrink-0 mt-0.5" />
               <p className="text-[11px] text-lunar-text-sec leading-relaxed">
-                ASAO keeps a record of installed apps from now on. Folders of apps you uninstall later are matched by
+                Cal keeps a record of installed apps from now on. Folders of apps you uninstall later are matched by
                 name and shown with high confidence. Anything found today has no known owner, so it starts unticked.
               </p>
             </div>
@@ -300,7 +300,7 @@ export const LeftoversView: React.FC<LeftoversViewProps> = ({ onOpenInExplorer }
                   <div className="text-[11px] text-lunar-text-sec mt-1">
                     {appCount > 0 && unknownCount > 0 &&
                       `${unknownCount} more ${unknownCount === 1 ? "folder has" : "folders have"} no known owner. `}
-                    {appCount === 0 && "None of them match an app ASAO saw being uninstalled. "}
+                    {appCount === 0 && "None of them match an app Cal saw being uninstalled. "}
                     Checked {result.stats.foldersChecked.toLocaleString()} folders against{" "}
                     {result.stats.installedApps.toLocaleString()} installed apps.
                   </div>

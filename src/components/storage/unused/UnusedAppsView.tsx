@@ -242,7 +242,7 @@ export const UnusedAppsView: React.FC<UnusedAppsViewProps> = ({ onOpenInExplorer
         <div>
           <h2 className="text-sm font-semibold text-lunar-white tracking-tight">Apps you haven't used in a while</h2>
           <p className="text-xs text-lunar-text-sec mt-0.5">
-            Remove an app with its own uninstaller. ASAO never uninstalls anything without your click.
+            Remove an app with its own uninstaller. Cal never uninstalls anything without your click.
           </p>
         </div>
         <button
@@ -280,7 +280,7 @@ export const UnusedAppsView: React.FC<UnusedAppsViewProps> = ({ onOpenInExplorer
           <Hourglass className="w-8 h-8 text-lunar-muted mb-3 stroke-[1.5]" />
           <p className="text-sm font-medium text-lunar-white">No scan yet.</p>
           <p className="text-xs text-lunar-text-sec mt-1 max-w-md">
-            ASAO checks when each installed app was last used, so you can remove the ones you no longer need.
+            Cal checks when each installed app was last used, so you can remove the ones you no longer need.
           </p>
           <button
             type="button"
@@ -313,10 +313,10 @@ export const UnusedAppsView: React.FC<UnusedAppsViewProps> = ({ onOpenInExplorer
             <Info className="w-3.5 h-3.5 text-lunar-text-sec shrink-0 mt-0.5" />
             <p className="text-[11px] text-lunar-text-sec leading-relaxed">
               "Last used" comes from Windows' record of programs you launched
-              {result.prefetchAvailable ? ", Windows Prefetch," : ""} and the programs ASAO has seen running
+              {result.prefetchAvailable ? ", Windows Prefetch," : ""} and the programs Cal has seen running
               {result.trackingSinceMs ? ` since ${formatStorageTimestamp(result.trackingSinceMs)}` : ""}. Apps you only
               start from a terminal or that run in the background may show no record. Apps running right now are not listed.
-              {!result.prefetchAvailable && " Running ASAO as administrator also reads Windows Prefetch for better dates."}
+              {!result.prefetchAvailable && " Running Cal as administrator also reads Windows Prefetch for better dates."}
             </p>
           </div>
 
@@ -374,7 +374,7 @@ export const UnusedAppsView: React.FC<UnusedAppsViewProps> = ({ onOpenInExplorer
                   {noRecord.length}
                 </span>
                 <span className="text-[11px] text-lunar-text-sec truncate">
-                  ASAO has not seen these run yet. Some may run in the background. Check before removing.
+                  Cal has not seen these run yet. Some may run in the background. Check before removing.
                 </span>
               </button>
               {showNoRecord && noRecord.map(renderRow)}
