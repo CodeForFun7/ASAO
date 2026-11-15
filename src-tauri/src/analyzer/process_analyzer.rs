@@ -5,7 +5,7 @@ use crate::analyzer::classifier::classify_process;
 use crate::analyzer::recommendation_engine::RecommendationEngine;
 use crate::analyzer::resource_analyzer::{
     classify_cpu_level, classify_impact_level, classify_memory_level,
-    compute_background_impact_score, determine_activity_state, determine_process_status,
+    compute_background_impact_score, determine_activity_state, determine_process_status, strain,
 };
 use crate::analyzer::{
     ProcessActivityState, ProcessInfo, ProcessSnapshotPayload, ProcessStatus,
@@ -73,6 +73,11 @@ impl ProcessAnalyzerEngine {
         self.startup_exes = exes;
     }
 
+    /// GPU engine instances read by the latest sample. The telemetry engine uses them to split
+    /// GPU load by adapter, engine type and process without a second set of counters.
+    pub fn gpu_engines(&self) -> Vec<crate::collector::gpu::GpuEngineReading> {
+        self.gpu_collector.engines().to_vec()
+    }
     pub fn get_latest_or_collect(&mut self) -> Result<ProcessSnapshotPayload, String> {
         if let Some(ref snapshot) = self.cached_snapshot {
             if let Some(last_inst) = self.last_sample_instant {
@@ -328,18 +333,18 @@ impl ProcessAnalyzerEngine {
             ((background_cpu_sum * 0.65) + (bg_mem_share_pct * 0.35)).clamp(0.0, 100.0);
 
         // Layer 4: System Strain (combining overall resource pressure with unnecessary background load)
-        let system_strain_percent = ((sys_cpu_percent * 0.40)
-            + (mem_sample.usage_percent * 0.35)
-            + (gpu_sample.map(|g| g.usage_percent).unwrap_or(0.0) * 0.10)
-            + (background_load_percent * 0.15))
+        let system_strain_percent = ((sys_cpu_percent * strain::CPU_WEIGHT)
+            + (mem_sample.usage_percent * strain::MEMORY_WEIGHT)
+            + (gpu_sample.map(|g| g.usage_percent).unwrap_or(0.0) * strain::GPU_WEIGHT)
+            + (background_load_percent * strain::BACKGROUND_WEIGHT))
             .clamp(1.0, 100.0);
 
-        let system_status = if system_strain_percent >= 82.0
+        let system_status = if system_strain_percent >= strain::CRITICAL_SCORE
             || sys_cpu_percent > 88.0
             || mem_sample.usage_percent > 90.0
         {
             "critical".to_string()
-        } else if system_strain_percent >= 58.0
+        } else if system_strain_percent >= strain::HIGH_SCORE
             || sys_cpu_percent > 70.0
             || mem_sample.usage_percent > 80.0
             || attention_count > 10

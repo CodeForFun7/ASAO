@@ -1,0 +1,120 @@
+/*
+ * Telemetry page palette. Scoped to `.tel-root` so the rest of the app keeps its design tokens.
+ * Surfaces, text and accent follow the theme. The semantic colors (healthy, warning, critical)
+ * and the chart series colors are the same in both themes.
+ */
+.tel-root {
+  /* Dark theme (default) */
+  --tel-bg: #0d101a;
+  --tel-card: #171b2a;
+  --tel-elevated: #1d2233;
+  --tel-border: rgba(255, 255, 255, 0.07);
+  --tel-border-strong: rgba(255, 255, 255, 0.14);
+  --tel-text: #f4f4f5;
+  --tel-text-2: #b4b8c6;
+  --tel-muted: #868b9c;
+  --tel-grid: rgba(255, 255, 255, 0.07);
+  --tel-accent: #8b5cf6;
+  --tel-accent-2: #a78bfa;
+  --tel-accent-soft: rgba(139, 92, 246, 0.16);
+  --tel-track: rgba(255, 255, 255, 0.08);
+  --tel-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  /* Semantic colors: identical in both themes */
+  --tel-good: #14b8a6;
+  --tel-warn: #f59e0b;
+  --tel-bad: #ef4444;
+
+  /* Chart series colors: identical in both themes */
+  --tel-cpu: #8b5cf6;
+  --tel-ram: #38bdf8;
+  --tel-gpu: #e879f9;
+  --tel-disk: #818cf8;
+  --tel-net: #94a3b8;
+  --tel-strain: #fb923c;
+
+  background: var(--tel-bg);
+  color: var(--tel-text);
+}
+
+html[data-theme="light"] .tel-root {
+  --tel-bg: #ffffff;
+  --tel-card: #ffffff;
+  --tel-elevated: #f5f5f5;
+  --tel-border: #e4e4e7;
+  --tel-border-strong: #d4d4d8;
+  --tel-text: #1c1c1c;
+  --tel-text-2: #52525b;
+  --tel-muted: #71717a;
+  --tel-grid: rgba(28, 28, 28, 0.09);
+  --tel-accent: #8b5cf6;
+  --tel-accent-2: #7c3aed;
+  --tel-accent-soft: rgba(139, 92, 246, 0.12);
+  --tel-track: rgba(28, 28, 28, 0.08);
+  --tel-shadow: 0 1px 2px rgba(28, 28, 28, 0.06);
+}
+
+.tel-root ::selection {
+  background: var(--tel-accent-soft);
+}
+
+.tel-card {
+  background: var(--tel-card);
+  border: 1px solid var(--tel-border);
+  box-shadow: var(--tel-shadow);
+  border-radius: 12px;
+}
+
+.tel-card-elevated {
+  background: var(--tel-elevated);
+  border: 1px solid var(--tel-border);
+  border-radius: 10px;
+}
+
+.tel-card-interactive {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tel-card-interactive:hover {
+  border-color: var(--tel-accent);
+}
+
+.tel-card-interactive:focus-visible {
+  outline: 2px solid var(--tel-accent);
+  outline-offset: 2px;
+}
+
+.tel-root button:focus-visible,
+.tel-root [role="tab"]:focus-visible {
+  outline: 2px solid var(--tel-accent);
+  outline-offset: 2px;
+}
+
+/* Text on this page can be selected so values can be copied. */
+.tel-root .tel-selectable,
+.tel-root .tel-selectable * {
+  user-select: text;
+}
+
+.tel-skeleton {
+  background: linear-gradient(90deg, var(--tel-track), var(--tel-elevated), var(--tel-track));
+  background-size: 200% 100%;
+  animation: tel-shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+
+@keyframes tel-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tel-skeleton {
+    animation: none;
+  }
+}

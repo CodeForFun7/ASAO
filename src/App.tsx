@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AppShell } from "./components/layout/AppShell";
-import { Dashboard } from "./pages/Dashboard";
+import { Telemetry } from "./pages/Telemetry";
 import { Processes } from "./pages/Processes";
 import { Startup } from "./pages/Startup";
 import { StoragePage } from "./pages/StoragePage";
@@ -132,7 +132,7 @@ function App() {
 
   return (
     <AppShell>
-      {currentRoute === "dashboard" && <Dashboard />}
+      {currentRoute === "dashboard" && <Telemetry />}
       {currentRoute === "processes" && <Processes />}
       {currentRoute === "startup" && <Startup />}
       {currentRoute === "storage" && <StoragePage />}

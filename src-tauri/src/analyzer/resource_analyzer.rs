@@ -18,6 +18,20 @@ pub mod thresholds {
     pub const HIGH_RESOURCE_MEMORY_BYTES: u64 = 450 * 1024 * 1024; // 450 MB
 }
 
+/// System Strain: `0.40*CPU + 0.35*RAM + 0.10*GPU + 0.15*background load`, each on a 0..100 scale.
+/// The telemetry page reads these same constants to explain the score.
+pub mod strain {
+    pub const CPU_WEIGHT: f32 = 0.40;
+    pub const MEMORY_WEIGHT: f32 = 0.35;
+    pub const GPU_WEIGHT: f32 = 0.10;
+    pub const BACKGROUND_WEIGHT: f32 = 0.15;
+    /// Score at which the system status becomes "warning" (shown as High on the Telemetry page).
+    pub const HIGH_SCORE: f32 = 58.0;
+    /// Score at which the system status becomes "critical".
+    pub const CRITICAL_SCORE: f32 = 82.0;
+    /// Lower bound of the Moderate class on the Telemetry page.
+    pub const MODERATE_SCORE: f32 = 35.0;
+}
 pub fn classify_cpu_level(sustained_cpu_percent: f32) -> ResourceLevel {
     if sustained_cpu_percent < thresholds::CPU_NORMAL_MAX {
         ResourceLevel::Normal

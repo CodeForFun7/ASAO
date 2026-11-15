@@ -6,48 +6,14 @@
 //!
 //! A sensor that cannot be read is `None`. Nothing here is estimated or hardcoded.
 
+use crate::collector::pdh::PdhQuery;
 use serde::Serialize;
 use std::os::windows::process::CommandExt;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-#[link(name = "pdh")]
-extern "system" {
-    fn PdhOpenQueryW(szDataSource: *const u16, dwUserData: usize, phQuery: *mut isize) -> u32;
-    fn PdhAddEnglishCounterW(
-        hQuery: isize,
-        szFullCounterPath: *const u16,
-        dwUserData: usize,
-        phCounter: *mut isize,
-    ) -> u32;
-    fn PdhCollectQueryData(hQuery: isize) -> u32;
-    fn PdhGetFormattedCounterArrayW(
-        hCounter: isize,
-        dwFormat: u32,
-        lpdwBufferSize: *mut u32,
-        lpdwItemCount: *mut u32,
-        ItemBuffer: *mut PdhFmtCounterValueItemW,
-    ) -> u32;
-    fn PdhCloseQuery(hQuery: isize) -> u32;
-}
-
-const PDH_FMT_DOUBLE: u32 = 0x0000_0200;
-const PDH_MORE_DATA: u32 = 0x8000_07D2;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const KELVIN_OFFSET: f64 = 273.15;
-
-#[repr(C)]
-struct PdhFmtCounterValue {
-    c_status: u32,
-    double_value: f64,
-}
-
-#[repr(C)]
-struct PdhFmtCounterValueItemW {
-    sz_name: *const u16,
-    fmt_value: PdhFmtCounterValue,
-}
-
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SensorReading {
@@ -96,95 +62,62 @@ pub fn read_temperatures() -> SystemTemperatures {
     SystemTemperatures { cpu, gpu, ram }
 }
 
-fn round1(v: f64) -> f32 {
+pub fn round1(v: f64) -> f32 {
     ((v * 10.0).round() / 10.0) as f32
 }
 
-/// Reads a UTF-16 string that PDH placed inside its result buffer.
-unsafe fn read_wide(ptr: *const u16) -> String {
-    if ptr.is_null() {
-        return String::new();
+/// One ACPI thermal zone as Windows exposes it.
+#[derive(Debug, Clone)]
+pub struct AcpiZone {
+    /// Zone path such as `\_TZ.TZ00`.
+    pub name: String,
+    pub celsius: f32,
+}
+
+/// Reads the Windows "Thermal Zone Information" counters. Zones are defined by the PC's firmware.
+/// Most laptops describe a chassis or skin sensor here, not the CPU die, so the name is kept
+/// with the value and callers decide what the zone represents.
+pub struct ThermalZoneReader {
+    query: Option<PdhQuery>,
+    counter: Option<usize>,
+}
+
+impl ThermalZoneReader {
+    pub fn new() -> Self {
+        let mut query = PdhQuery::open();
+        let counter = query.as_mut().and_then(|q| q.add("\\Thermal Zone Information(*)\\Temperature"));
+        Self { query, counter }
     }
-    let mut len = 0usize;
-    while *ptr.add(len) != 0 && len < 512 {
-        len += 1;
+
+    pub fn read(&self) -> Vec<AcpiZone> {
+        let (Some(q), Some(counter)) = (self.query.as_ref(), self.counter) else {
+            return Vec::new();
+        };
+        if !q.collect() {
+            return Vec::new();
+        }
+        q.array(counter)
+            .into_iter()
+            .filter_map(|(name, kelvin)| {
+                let celsius = kelvin - KELVIN_OFFSET;
+                (1.0..=125.0)
+                    .contains(&celsius)
+                    .then(|| AcpiZone { name: name.trim_start_matches('\\').to_string(), celsius: round1(celsius) })
+            })
+            .collect()
     }
-    String::from_utf16_lossy(std::slice::from_raw_parts(ptr, len))
 }
 
 /// Hottest plausible thermal zone, preferring a zone whose name mentions the CPU.
 fn read_thermal_zones() -> Option<(f64, String)> {
-    let mut zones: Vec<(String, f64)> = Vec::new();
-
-    unsafe {
-        let mut query: isize = 0;
-        if PdhOpenQueryW(std::ptr::null(), 0, &mut query) != 0 || query == 0 {
-            return None;
-        }
-
-        let path: Vec<u16> = "\\Thermal Zone Information(*)\\Temperature\0"
-            .encode_utf16()
-            .collect();
-        let mut counter: isize = 0;
-        if PdhAddEnglishCounterW(query, path.as_ptr(), 0, &mut counter) != 0 || counter == 0 {
-            PdhCloseQuery(query);
-            return None;
-        }
-
-        if PdhCollectQueryData(query) == 0 {
-            let mut buf_size: u32 = 0;
-            let mut item_count: u32 = 0;
-            let status = PdhGetFormattedCounterArrayW(
-                counter,
-                PDH_FMT_DOUBLE,
-                &mut buf_size,
-                &mut item_count,
-                std::ptr::null_mut(),
-            );
-
-            if status == PDH_MORE_DATA && buf_size > 0 && item_count > 0 {
-                // u64 backing store keeps the buffer 8-byte aligned for the item structs.
-                let mut buffer = vec![0u64; (buf_size as usize + 7) / 8];
-                let items_ptr = buffer.as_mut_ptr() as *mut PdhFmtCounterValueItemW;
-                if PdhGetFormattedCounterArrayW(
-                    counter,
-                    PDH_FMT_DOUBLE,
-                    &mut buf_size,
-                    &mut item_count,
-                    items_ptr,
-                ) == 0
-                {
-                    let items = std::slice::from_raw_parts(items_ptr, item_count as usize);
-                    for item in items {
-                        if item.fmt_value.c_status != 0 {
-                            continue;
-                        }
-                        let celsius = item.fmt_value.double_value - KELVIN_OFFSET;
-                        if (1.0..=125.0).contains(&celsius) {
-                            zones.push((read_wide(item.sz_name), celsius));
-                        }
-                    }
-                }
-            }
-        }
-
-        PdhCloseQuery(query);
-    }
-
-    if zones.is_empty() {
-        return None;
-    }
-
+    let zones = ThermalZoneReader::new().read();
     let cpu_named = zones
         .iter()
-        .filter(|(name, _)| name.to_ascii_lowercase().contains("cpu"))
-        .max_by(|a, b| a.1.total_cmp(&b.1));
-    let best = cpu_named.or_else(|| zones.iter().max_by(|a, b| a.1.total_cmp(&b.1)))?;
-
-    let label = best.0.trim_start_matches('\\').to_string();
-    Some((best.1, label))
+        .filter(|z| z.name.to_ascii_lowercase().contains("cpu"))
+        .max_by(|a, b| a.celsius.total_cmp(&b.celsius));
+    let best = cpu_named.or_else(|| zones.iter().max_by(|a, b| a.celsius.total_cmp(&b.celsius)))?;
+    Some((best.celsius as f64, best.name.clone()))
 }
-
 static NVIDIA_SMI_MISSING: AtomicBool = AtomicBool::new(false);
 
 /// Hottest NVIDIA GPU in degrees Celsius, or `None` when no NVIDIA driver is present.

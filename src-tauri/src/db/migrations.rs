@@ -47,6 +47,50 @@ const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX IF NOT EXISTS idx_audit_log_ref ON audit_log (ref_key);
     "#,
+    // 4: telemetry history. Per-minute aggregates for recent days, per-hour aggregates for older
+    // data, the event timeline, one row per app session and a small key/value table for settings.
+    r#"
+    CREATE TABLE IF NOT EXISTS telemetry_minute (
+        ts   INTEGER NOT NULL,
+        key  TEXT    NOT NULL,
+        avg  REAL    NOT NULL,
+        min  REAL    NOT NULL,
+        max  REAL    NOT NULL,
+        n    INTEGER NOT NULL,
+        PRIMARY KEY (ts, key)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS telemetry_hour (
+        ts   INTEGER NOT NULL,
+        key  TEXT    NOT NULL,
+        avg  REAL    NOT NULL,
+        min  REAL    NOT NULL,
+        max  REAL    NOT NULL,
+        n    INTEGER NOT NULL,
+        PRIMARY KEY (ts, key)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS telemetry_events (
+        id         INTEGER PRIMARY KEY,
+        ts         INTEGER NOT NULL,
+        ended_ts   INTEGER,
+        kind       TEXT    NOT NULL,
+        severity   TEXT    NOT NULL,
+        metric     TEXT    NOT NULL,
+        title      TEXT    NOT NULL,
+        detail     TEXT    NOT NULL DEFAULT '',
+        session_id INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_telemetry_events_ts ON telemetry_events (ts DESC);
+    CREATE TABLE IF NOT EXISTS telemetry_sessions (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        started_at INTEGER NOT NULL,
+        ended_at   INTEGER NOT NULL,
+        summary    TEXT    NOT NULL DEFAULT '{}'
+    );
+    CREATE TABLE IF NOT EXISTS telemetry_config (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    );
+    "#,
 ];
 
 pub fn run(conn: &mut Connection) -> Result<(), String> {

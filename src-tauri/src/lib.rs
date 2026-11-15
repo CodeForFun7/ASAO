@@ -9,6 +9,7 @@ pub mod db;
 pub mod residual;
 pub mod settings;
 pub mod startup;
+pub mod telemetry;
 pub mod tray;
 
 use tauri::{Emitter, Manager, WindowEvent};
@@ -44,6 +45,11 @@ use commands::system::{
     show_widget, toggle_widget, update_settings, window_close, window_minimize,
     window_toggle_maximize,
 };
+use commands::telemetry::{
+    telemetry_export_report, telemetry_get_correlations, telemetry_get_drive_health,
+    telemetry_get_events, telemetry_get_history, telemetry_get_insights, telemetry_get_sessions,
+    telemetry_get_snapshot, telemetry_get_thresholds, telemetry_set_thresholds,
+};
 use commands::AppMonitoringState;
 use settings::{
     apply_widget_window_geometry, enforce_widget_topmost, load_settings, save_settings,
@@ -53,6 +59,7 @@ use tray::setup_system_tray;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let monitoring_state = AppMonitoringState::new();
+    let exit_state = monitoring_state.clone();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -64,6 +71,7 @@ pub fn run() {
             bridge::start(handle.clone());
 
             // 0. Open the SQLite scan cache (scans still work without it)
+            let mut telemetry_db = None;
             match handle
                 .path()
                 .app_data_dir()
@@ -71,11 +79,15 @@ pub fn run() {
                 .and_then(|dir| db::Database::open(&dir.join("asao.db")))
             {
                 Ok(database) => {
+                    telemetry_db = Some(database.clone());
                     db::audit_log::install(db::AuditLog::new(database.clone()));
                     let _ = monitoring_state.scan_cache.set(db::ScanCache::new(database));
                 }
                 Err(e) => eprintln!("Scan cache and audit log disabled: {}", e),
             }
+
+            // Telemetry history is kept in the same database. Without it, telemetry runs live only.
+            monitoring_state.telemetry.start(telemetry_db);
 
             // 1. Load persisted settings
             let loaded_settings = load_settings(&handle);
@@ -222,8 +234,24 @@ pub fn run() {
             cache_list_runs,
             cache_clear,
             audit_list,
-            audit_restore
+            audit_restore,
+            telemetry_get_snapshot,
+            telemetry_get_history,
+            telemetry_get_events,
+            telemetry_get_insights,
+            telemetry_get_correlations,
+            telemetry_get_sessions,
+            telemetry_get_thresholds,
+            telemetry_set_thresholds,
+            telemetry_get_drive_health,
+            telemetry_export_report
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(move |_app, event| {
+            // Saves the last minute of telemetry and stops its helper threads and processes.
+            if let tauri::RunEvent::Exit = event {
+                exit_state.telemetry.shutdown();
+            }
+        });
 }

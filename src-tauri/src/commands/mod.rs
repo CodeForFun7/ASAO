@@ -10,6 +10,7 @@ pub mod residual;
 pub mod startup;
 pub mod storage;
 pub mod system;
+pub mod telemetry;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -25,6 +26,7 @@ use crate::commands::apps::AppsRuntime;
 use crate::commands::bloat::BloatRuntime;
 use crate::commands::residual::ResidualRuntime;
 use crate::settings::AsaoSettings;
+use crate::telemetry::TelemetryEngine;
 use crate::startup::scanner::StartupScanner;
 use crate::tray::TrayMenuHandles;
 
@@ -32,10 +34,13 @@ pub const EVENT_PROCESS_SNAPSHOT: &str = "PROCESS_SNAPSHOT";
 pub const EVENT_SYSTEM_METRICS: &str = "SYSTEM_METRICS";
 pub const EVENT_PROCESS_ERROR: &str = "PROCESS_ERROR";
 pub const EVENT_SYSTEM_UPDATE: &str = "system:update";
+pub use crate::commands::telemetry::EVENT_TELEMETRY_SNAPSHOT;
 
 #[derive(Clone)]
 pub struct AppMonitoringState {
     pub engine: Arc<Mutex<ProcessAnalyzerEngine>>,
+    /// Feeds the Telemetry page from the same one-second loop and process snapshot as the widget.
+    pub telemetry: TelemetryEngine,
     pub storage_engine: Arc<Mutex<StorageAnalyzerEngine>>,
     pub cached_startup_recs: Arc<Mutex<Vec<WidgetRecommendation>>>,
     pub cached_storage_recs: Arc<Mutex<Vec<WidgetRecommendation>>>,
@@ -61,6 +66,7 @@ impl AppMonitoringState {
     pub fn new() -> Self {
         Self {
             engine: Arc::new(Mutex::new(ProcessAnalyzerEngine::new())),
+            telemetry: TelemetryEngine::new(),
             storage_engine: Arc::new(Mutex::new(StorageAnalyzerEngine::new())),
             cached_startup_recs: Arc::new(Mutex::new(Vec::new())),
             cached_storage_recs: Arc::new(Mutex::new(Vec::new())),
@@ -117,6 +123,7 @@ impl AppMonitoringState {
             .is_ok()
         {
             let engine_ref = self.engine.clone();
+            let telemetry_ref = self.telemetry.clone();
             let is_monitoring_ref = self.is_monitoring.clone();
             let settings_ref = self.settings.clone();
             let startup_recs_ref = self.cached_startup_recs.clone();
@@ -157,6 +164,10 @@ impl AppMonitoringState {
             std::thread::spawn(move || loop {
                 std::thread::sleep(Duration::from_millis(1000));
 
+                if telemetry_ref.is_shut_down() {
+                    break;
+                }
+
                 // Ensure the widget stays in the foreground Z-order as an overlay
                 let always_top = settings_ref
                     .lock()
@@ -175,11 +186,13 @@ impl AppMonitoringState {
                     continue;
                 }
 
-                let result = {
+                let (result, gpu_engines) = {
                     let Ok(mut guard) = engine_ref.lock() else {
                         continue;
                     };
-                    guard.collect_and_analyze()
+                    let result = guard.collect_and_analyze();
+                    let engines = guard.gpu_engines();
+                    (result, engines)
                 };
 
                 match result {
@@ -199,6 +212,9 @@ impl AppMonitoringState {
                         let _ = app_handle.emit(EVENT_PROCESS_SNAPSHOT, &snapshot.processes);
                         let _ = app_handle.emit(EVENT_SYSTEM_METRICS, &snapshot.metrics);
                         let _ = app_handle.emit(EVENT_SYSTEM_UPDATE, &widget_update);
+                        if let Some(telemetry) = telemetry_ref.ingest(&snapshot, &gpu_engines) {
+                            let _ = app_handle.emit(EVENT_TELEMETRY_SNAPSHOT, &*telemetry);
+                        }
                     }
                     Err(err_msg) => {
                         let _ = app_handle.emit(EVENT_PROCESS_ERROR, err_msg);

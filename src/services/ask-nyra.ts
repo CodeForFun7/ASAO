@@ -10,6 +10,7 @@ import type { ResidualCandidate, ResidualGroup } from "../types/residual";
 import { CATEGORY_LABELS as RESIDUAL_CATEGORY_LABELS, CONFIDENCE_LABELS } from "../types/residual";
 import type { StartupItem } from "../types/startup";
 import type { StorageItem } from "../types/storage";
+import type { Insight, TelemetrySnapshot } from "../types/telemetry";
 import { formatStorageBytes, formatStorageTimestampDetailed } from "./storage";
 import { formatBytes, formatRate, formatUptime } from "./tauri";
 
@@ -164,6 +165,46 @@ export function leftoverPrompt(group: ResidualGroup, folder: ResidualCandidate):
       ["Needs administrator rights", folder.needsAdmin],
       ["Stored in OneDrive", folder.inOnedrive],
       ["Why ASAO flagged it", list(folder.reasons)],
+    ]
+  );
+}
+
+/** Asks Cal to explain what the Telemetry page shows right now, using only the readings it has. */
+export function telemetryPrompt(snapshot: TelemetrySnapshot, insights: Insight[]): string {
+  const gpu = snapshot.gpu.primary !== null ? snapshot.gpu.adapters[snapshot.gpu.primary] : undefined;
+  const disk = snapshot.disk.total;
+  const b = snapshot.strain.bottleneck;
+  return buildPrompt(
+    "Explain in plain language how my PC is doing right now, based on these system telemetry readings. Point out anything that looks wrong and say what, if anything, I should do about it.",
+    [
+      ["System Strain", `${snapshot.strain.score.toFixed(0)} of 100 (${snapshot.strain.classification})`],
+      ["Strain explanation", snapshot.strain.explanation],
+      ["Bottleneck", b ? `${b.label}${b.expectedWorkload ? " (expected workload)" : ""}: ${b.summary}` : "none detected"],
+      ["CPU", `${snapshot.cpu.usage.toFixed(0)}% at ${snapshot.cpu.frequencyMhz ?? "unknown"} MHz`],
+      ["CPU temperature", snapshot.cpu.temperatureC === null ? "not available on this PC" : `${snapshot.cpu.temperatureC} C`],
+      ["Memory", `${snapshot.memory.usagePercent.toFixed(0)}% used of ${formatBytes(snapshot.memory.totalBytes)}; pressure ${snapshot.memory.pressure.level}`],
+      ["Commit", snapshot.memory.commitPercent === null ? null : `${snapshot.memory.commitPercent.toFixed(0)}% of the commit limit`],
+      ["GPU", gpu ? `${gpu.name}: ${snapshot.gpu.usage ?? "unknown"}% used` : "not available"],
+      [
+        "Disk",
+        disk
+          ? `${disk.activePercent.toFixed(0)}% active, ${disk.responseMs.toFixed(1)} ms response, read ${formatRate(disk.readBytesPerSec)}, write ${formatRate(disk.writeBytesPerSec)}`
+          : "not available",
+      ],
+      [
+        "Network",
+        `down ${formatRate(snapshot.network.downloadBytesPerSec ?? 0)}, up ${formatRate(snapshot.network.uploadBytesPerSec ?? 0)}`,
+      ],
+      [
+        "Battery",
+        snapshot.battery.hasBattery
+          ? `${snapshot.battery.percent ?? "?"}% (${snapshot.battery.state}), health ${snapshot.battery.healthPercent ?? "unknown"}%`
+          : "no battery",
+      ],
+      ["Foreground program", snapshot.foregroundProcess],
+      ["Top CPU processes", list(snapshot.processes.cpu.map((p) => `${p.name} ${p.value.toFixed(0)}%`))],
+      ["Top memory processes", list(snapshot.processes.memory.map((p) => `${p.name} ${formatBytes(p.value)}`))],
+      ["Findings", list(insights.slice(0, 5).map((i) => i.title))],
     ]
   );
 }

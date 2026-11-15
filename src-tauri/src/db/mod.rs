@@ -4,7 +4,7 @@
 //! - `migrations`: versioned schema (tracked with `PRAGMA user_version`).
 //! - `scan_cache`: stores the result of every Startup, Storage, Leftover and Unused apps run.
 //! - `scan_diff`: compares two stored runs of the same kind (what got better or worse).
-//! - `telemetry`: reserved contract for live process telemetry (not persisted today).
+//! - `telemetry`: system telemetry history (per-minute and per-hour aggregates, events, sessions).
 
 pub mod audit_log;
 pub mod connection;
@@ -16,4 +16,4 @@ pub mod telemetry;
 pub use audit_log::AuditLog;
 pub use connection::Database;
 pub use scan_cache::{CachedRun, RunSummary, ScanCache, ScanKind};
-pub use telemetry::{InMemoryTelemetryBuffer, TelemetryRepository, SQLITE_SCHEMA_DDL};
+pub use telemetry::{InMemoryTelemetryBuffer, TelemetryRepository, TelemetryStore, SQLITE_SCHEMA_DDL};

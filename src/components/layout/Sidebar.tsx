@@ -1,16 +1,11 @@
 import React from "react";
-import { LayoutGrid, Cpu, HardDrive, PackageMinus, Settings, Rocket, Home, History } from "lucide-react";
+import { Activity, Cpu, HardDrive, PackageMinus, Settings, Rocket, Home, History } from "lucide-react";
 import { useProcessStore } from "../../stores/process-store";
-import { useStartupStore } from "../../stores/startup-store";
 import type { AppRoute } from "../../types/process";
 
 export const Sidebar: React.FC = () => {
   const currentRoute = useProcessStore((s) => s.currentRoute);
   const setRoute = useProcessStore((s) => s.setRoute);
-  const systemMetrics = useProcessStore((s) => s.systemMetrics);
-  const startupItemsCount = useStartupStore((s) => s.items.length);
-
-  const totalProcs = systemMetrics?.totalProcesses ?? 0;
 
   const navItemClass = (route: AppRoute) =>
     `group relative w-full flex items-center justify-center px-0 py-3 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
@@ -21,7 +16,7 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside className="w-16 bg-lunar-bg-2 border-r border-lunar-border flex flex-col justify-between items-center p-2 shrink-0 select-none">
-      {/* Top Navigation: Dashboard, Processes, Startup, Storage & Debloat */}
+      {/* Top Navigation: Telemetry, Processes, Startup, Storage & Debloat */}
       <nav className="space-y-1 w-full">
         <button
           type="button"
@@ -40,8 +35,8 @@ export const Sidebar: React.FC = () => {
           className={navItemClass("dashboard")}
         >
           <span className="flex items-center">
-            <LayoutGrid className="w-5 h-5" />
-            <span className="pointer-events-none absolute left-full ml-2 z-50 whitespace-nowrap rounded-md border border-lunar-border bg-lunar-elevated px-2 py-1 text-xs text-lunar-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">Dashboard</span>
+            <Activity className="w-5 h-5" />
+            <span className="pointer-events-none absolute left-full ml-2 z-50 whitespace-nowrap rounded-md border border-lunar-border bg-lunar-elevated px-2 py-1 text-xs text-lunar-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">Telemetry</span>
           </span>
         </button>
 
