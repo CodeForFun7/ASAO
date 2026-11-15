@@ -47,13 +47,10 @@ export const ConversationList: React.FC<Props> = ({ conversations, activeId, run
         >
           <PanelLeft className="w-4 h-4" />
         </button>
-        <span className="text-sm font-medium text-lunar-white">Cal</span>
-      </div>
-      <div className="p-2.5">
         <button
           type="button"
           onClick={onNew}
-          className="w-full flex items-center gap-2 rounded-lg px-3 py-2.5 text-[13px] text-lunar-text hover:bg-lunar-hover border border-lunar-border"
+          className="flex-1 min-w-0 h-8 flex items-center gap-2 rounded-lg px-3 text-[13px] text-lunar-text hover:bg-lunar-hover border border-lunar-border"
         >
           <SquarePen className="w-4 h-4 text-lunar-text-sec" />
           New chat
