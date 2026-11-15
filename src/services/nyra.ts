@@ -3,8 +3,12 @@
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { ConversationRecord, ConversationSummary, NyraSettings, StreamEvent } from "../types/nyra";
 
-const BASE = "http://127.0.0.1:18743";
-const HEADERS = { "Content-Type": "application/json", "X-Nyra-Client": "asao" };
+export const NYRA_BASE = "http://127.0.0.1:18743";
+export const NYRA_HEADERS = { "Content-Type": "application/json", "X-Nyra-Client": "asao" };
+const BASE = NYRA_BASE;
+const HEADERS = NYRA_HEADERS;
+export const SERVICE_OFFLINE_MESSAGE =
+  "The Cal agent service is not running. Start it with `pnpm tauri dev` (it runs on port 18743).";
 
 /** Progress lines from long Rust operations, tagged with the activity id of the tool call. */
 export const AGENT_PROGRESS_EVENT = "AGENT_TOOL_PROGRESS";
@@ -121,7 +125,12 @@ export async function streamChat(
     );
   }
 
-  const reader = response.body.getReader();
+  await readEventStream<StreamEvent>(response.body, onEvent);
+}
+
+/** Reads a Server-Sent Events body and calls `onEvent` with each parsed `data:` line. */
+export async function readEventStream<T>(body: ReadableStream<Uint8Array>, onEvent: (event: T) => void): Promise<void> {
+  const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   for (;;) {
@@ -135,7 +144,7 @@ export async function streamChat(
       for (const line of chunk.split("\n")) {
         if (!line.startsWith("data:")) continue;
         try {
-          onEvent(JSON.parse(line.slice(5).trim()) as StreamEvent);
+          onEvent(JSON.parse(line.slice(5).trim()) as T);
         } catch {
           // ignore a malformed line
         }

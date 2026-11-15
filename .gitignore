@@ -60,3 +60,5 @@ venv.bak/
 .ruff_cache/
 .coverage
 htmlcov/
+# Presentation demo kit and generated demo environment (local only, never pushed)
+Presentation/

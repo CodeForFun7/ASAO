@@ -52,7 +52,8 @@ interface NyraState {
   refreshConversations(): Promise<void>;
   openConversation(id: string): Promise<void>;
   newChat(): void;
-  send(text: string): Promise<void>;
+  /** Runs one turn. Resolves with the final assistant message, or null if the turn did not finish. */
+  send(text: string): Promise<NyraMessage | null>;
   stop(): Promise<void>;
   confirm(activityId: string, confirmationId: string, approved: boolean): Promise<void>;
   removeConversation(id: string): Promise<void>;
@@ -174,11 +175,12 @@ export const useNyraStore = create<NyraState>((set, get) => ({
   async send(text) {
     const content = text.trim();
     const state = get();
-    if (!content || state.live) return;
+    if (!content || state.live) return null;
     if (!state.settings.apiKey) {
       set({ error: "Add an API key in Cal settings first." });
-      return;
+      return null;
     }
+    let final: NyraMessage | null = null;
     const controller = new AbortController();
     const conversationId = state.activeId;
     const optimistic: NyraMessage = { id: `pending-${Date.now()}`, role: "user", content, createdAt: Date.now() };
@@ -224,6 +226,7 @@ export const useNyraStore = create<NyraState>((set, get) => ({
         return;
       }
       if (event.type === "done") {
+        final = event.message;
         set((s) => ({
           liveMessage: null,
           live: null,
@@ -259,6 +262,7 @@ export const useNyraStore = create<NyraState>((set, get) => ({
         void get().refreshConversations();
       }
     }
+    return final;
   },
 
   async stop() {

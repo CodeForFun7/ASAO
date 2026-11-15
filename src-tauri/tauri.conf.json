@@ -18,7 +18,8 @@
         "height": 840,
         "minWidth": 1024,
         "minHeight": 680,
-        "decorations": false
+        "decorations": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
       },
       {
         "label": "widget",
@@ -36,7 +37,8 @@
         "skipTaskbar": true,
         "visible": false,
         "resizable": true,
-        "maximizable": false
+        "maximizable": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
       }
     ],
     "security": {

@@ -11,6 +11,11 @@ CORS preflight, so only the ASAO window can call them from a browser engine):
   GET    /conversations/{id}              one conversation with its messages
   PATCH  /conversations/{id}              rename
   DELETE /conversations/{id}              delete (chat transcript and model state)
+  GET    /voice/events                    voice events (SSE): status, wake, listening, transcript, ...
+  POST   /voice/config                    "Hey Cal" on/off, credentials and voice for wake requests
+  POST   /voice/listen                    start listening for one spoken request (mic button)
+  POST   /voice/cancel                    stop listening
+  POST   /voice/reply                     spoken version of an answer (SSE: audio or text deltas)
 
 Stream events (JSON in `data:` lines): run, token, text_reset, activity, activity_update,
 activity_progress, plan, done. The `done` event carries the saved assistant message.
@@ -32,6 +37,7 @@ from langgraph.errors import GraphRecursionError
 from pydantic import BaseModel, Field, field_validator
 
 from . import bridge
+from . import voice as cal_voice
 from .bridge import BridgeError
 from .config import DEFAULT_MODEL, database_file
 from .graph import LlmSettings, run_turn
@@ -57,11 +63,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     async with AsyncSqliteSaver.from_conn_string(str(database_file())) as saver:
         await saver.setup()
         _saver = saver
+        cal_voice.engine.start(asyncio.get_running_loop())
         try:
             yield
         finally:
             for run in list(RUNS.values()):
                 run.cancel()
+            await cal_voice.engine.shutdown()
             await store.close()
             await bridge.close()
             _saver = None
@@ -102,6 +110,14 @@ async def health() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
+def clean_base_url(v: str | None) -> str | None:
+    if v is None or not v.strip():
+        return None
+    if not re.match(r"^https?://", v.strip()):
+        raise ValueError("base_url must start with http:// or https://")
+    return v.strip()
+
+
 class ChatRequest(BaseModel):
     api_key: str = Field(min_length=1, max_length=300)
     model: str = Field(DEFAULT_MODEL, min_length=1, max_length=100)
@@ -112,11 +128,7 @@ class ChatRequest(BaseModel):
     @field_validator("base_url")
     @classmethod
     def _base_url(cls, v: str | None) -> str | None:
-        if v is None or not v.strip():
-            return None
-        if not re.match(r"^https?://", v.strip()):
-            raise ValueError("base_url must start with http:// or https://")
-        return v.strip()
+        return clean_base_url(v)
 
     @field_validator("conversation_id")
     @classmethod
@@ -292,3 +304,82 @@ async def delete_conversation(conversation_id: str) -> dict[str, Any]:
     await store.delete(conversation_id)
     await forget_model_state(conversation_id)
     return {"ok": True}
+
+
+# ---------------------------------------------------------------------------
+# Voice
+# ---------------------------------------------------------------------------
+
+
+class VoiceCredentials(BaseModel):
+    api_key: str = Field("", max_length=300)
+    base_url: str | None = Field(None, max_length=300)
+
+    @field_validator("base_url")
+    @classmethod
+    def _base_url(cls, v: str | None) -> str | None:
+        return clean_base_url(v)
+
+    def credentials(self) -> cal_voice.Credentials | None:
+        key = self.api_key.strip()
+        return cal_voice.Credentials(api_key=key, base_url=self.base_url) if key else None
+
+
+class VoiceConfigRequest(VoiceCredentials):
+    wake_enabled: bool = False
+    voice: str = Field(cal_voice.DEFAULT_VOICE, max_length=20)
+    speak_replies: bool = True
+
+
+class SpeakRequest(VoiceCredentials):
+    model: str = Field(DEFAULT_MODEL, min_length=1, max_length=100)
+    voice: str = Field(cal_voice.DEFAULT_VOICE, max_length=20)
+    question: str = Field("", max_length=12_000)
+    answer: str = Field(min_length=1, max_length=60_000)
+
+
+async def sse(events: AsyncIterator[dict[str, Any] | None]) -> AsyncIterator[str]:
+    """Server-Sent Events; a None event is sent as a keep-alive comment."""
+    async for event in events:
+        yield ": keep-alive\n\n" if event is None else f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
+SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+
+
+@app.get("/voice/status", dependencies=[Depends(client_header)])
+async def voice_status() -> dict[str, Any]:
+    return cal_voice.engine.status()
+
+
+@app.get("/voice/events", dependencies=[Depends(client_header)])
+async def voice_events() -> StreamingResponse:
+    return StreamingResponse(sse(cal_voice.engine.events()), media_type="text/event-stream", headers=SSE_HEADERS)
+
+
+@app.post("/voice/config", dependencies=[Depends(client_header)])
+async def voice_config(body: VoiceConfigRequest) -> dict[str, Any]:
+    cal_voice.engine.configure(body.wake_enabled, body.credentials(), body.voice, body.speak_replies)
+    return cal_voice.engine.status()
+
+
+@app.post("/voice/listen", dependencies=[Depends(client_header)])
+async def voice_listen(body: VoiceCredentials) -> dict[str, Any]:
+    reason = cal_voice.unavailable_reason()
+    if reason:
+        raise HTTPException(status_code=503, detail=reason)
+    cal_voice.engine.listen(body.credentials())
+    return {"ok": True}
+
+
+@app.post("/voice/cancel", dependencies=[Depends(client_header)])
+async def voice_cancel() -> dict[str, Any]:
+    cal_voice.engine.cancel()
+    return {"ok": True}
+
+
+@app.post("/voice/reply", dependencies=[Depends(client_header)])
+async def voice_reply(body: SpeakRequest) -> StreamingResponse:
+    creds = body.credentials() or cal_voice.Credentials(api_key="", base_url=body.base_url)
+    events = cal_voice.spoken_reply(cal_voice.engine, creds, body.model.strip(), body.voice, body.question, body.answer)
+    return StreamingResponse(sse(events), media_type="text/event-stream", headers=SSE_HEADERS)
