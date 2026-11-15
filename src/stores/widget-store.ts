@@ -30,6 +30,9 @@ const DEFAULT_SETTINGS: AsaoSettings = {
   widgetOpacity: 80,
   theme: getStoredTheme(),
   residualMinAgeDays: 30,
+  heyCalEnabled: false,
+  voiceReplies: true,
+  calVoice: "marin",
 };
 
 interface WidgetStoreState {

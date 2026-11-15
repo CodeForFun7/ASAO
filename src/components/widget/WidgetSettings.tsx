@@ -4,6 +4,8 @@ import {
   Check,
   Eye,
   EyeOff,
+  Mic,
+  Play,
   Sliders,
   Sun,
   Moon,
@@ -13,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { useWidgetStore } from "../../stores/widget-store";
+import { useVoiceStore } from "../../stores/voice-store";
+import { CAL_VOICES, DEFAULT_CAL_VOICE } from "../../types/voice";
 import { hideWidget } from "../../services/widget";
 import {
   getIgnoreList,
@@ -82,6 +86,13 @@ export const WidgetSettings: React.FC = () => {
     (s) => s.toggleWidgetVisibility
   );
   const updateSettingsPatch = useWidgetStore((s) => s.updateSettingsPatch);
+  const voiceOnline = useVoiceStore((s) => s.serviceOnline);
+  const voiceAvailable = useVoiceStore((s) => s.available);
+  const voiceReason = useVoiceStore((s) => s.reason);
+  const voicePhase = useVoiceStore((s) => s.phase);
+  const voiceError = useVoiceStore((s) => s.error);
+  const previewVoice = useVoiceStore((s) => s.preview);
+  const selectedVoice = settings.calVoice || DEFAULT_CAL_VOICE;
   const [ignoreList, setIgnoreList] = useState<IgnoreList | null>(null);
   const [residualInfo, setResidualInfo] = useState<ResidualInfo | null>(null);
 
@@ -249,6 +260,79 @@ export const WidgetSettings: React.FC = () => {
                   void updateSettingsPatch({ startWithWindows: val })
                 }
               />
+            </div>
+          </section>
+
+          {/* Cal Voice Section */}
+          <section className="rounded-xl lunar-glass-card p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <Mic className="w-3.5 h-3.5 text-lunar-text-sec" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-lunar-white">
+                Cal Voice
+              </h2>
+            </div>
+
+            {(!voiceOnline || !voiceAvailable) && (
+              <p className="text-[11px] text-lunar-warning mb-2 leading-relaxed">
+                {!voiceOnline
+                  ? "Voice needs Cal's agent service, which starts with pnpm tauri dev."
+                  : voiceReason ?? "Voice is not available."}
+              </p>
+            )}
+
+            <div>
+              <ToggleRow
+                title={'"Hey Cal" wake word'}
+                description="While ASAO is open, say “Hey Cal” and then your request. The wake word is detected on this PC; audio is only sent for transcription after you say it."
+                checked={settings.heyCalEnabled ?? false}
+                onChange={(val) => void updateSettingsPatch({ heyCalEnabled: val })}
+              />
+              <ToggleRow
+                title="Answer out loud"
+                description="When you talk to Cal, it also says a short spoken version of its answer. The full answer stays on screen."
+                checked={settings.voiceReplies ?? true}
+                onChange={(val) => void updateSettingsPatch({ voiceReplies: val })}
+              />
+
+              <div className={`py-3.5 space-y-2.5 ${settings.voiceReplies === false ? "opacity-45 pointer-events-none" : ""}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-medium text-lunar-white">Voice</div>
+                    <div className="text-[11px] text-lunar-text-sec mt-0.5">
+                      Natural voices use OpenAI's Realtime voice model with your Cal API key. The voice is AI-generated.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void previewVoice(selectedVoice)}
+                    disabled={voicePhase !== "idle" && voicePhase !== "speaking"}
+                    className="h-8 px-3 rounded-md border border-lunar-border bg-lunar-elevated text-xs text-lunar-white hover:bg-lunar-surface-2 flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-45"
+                  >
+                    <Play className="w-3 h-3" />
+                    <span>{voicePhase === "speaking" ? "Playing…" : "Play sample"}</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {CAL_VOICES.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => void updateSettingsPatch({ calVoice: v.id })}
+                      className={`text-left px-2.5 py-2 rounded border transition-colors cursor-pointer ${
+                        selectedVoice === v.id
+                          ? "bg-lunar-accent-subtle border-lunar-accent/50"
+                          : "bg-lunar-bg border-lunar-border hover:border-lunar-text-sec/40"
+                      }`}
+                    >
+                      <div className={`text-[11px] font-medium ${selectedVoice === v.id ? "text-lunar-accent" : "text-lunar-white"}`}>
+                        {v.label}
+                      </div>
+                      <div className="text-[10px] text-lunar-muted leading-tight mt-0.5">{v.detail}</div>
+                    </button>
+                  ))}
+                </div>
+                {voiceError && <p className="text-[11px] text-lunar-critical">{voiceError}</p>}
+              </div>
             </div>
           </section>
 

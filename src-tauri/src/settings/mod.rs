@@ -11,6 +11,28 @@ fn default_residual_min_age_days() -> u32 {
     crate::residual::DEFAULT_MIN_AGE_DAYS
 }
 
+fn default_true() -> bool {
+    true
+}
+
+/// Voices the Cal service accepts (src-python/chatbot/voice.py); "system" is the offline Windows voice.
+const CAL_VOICES: &[&str] = &[
+    "marin", "cedar", "coral", "sage", "ash", "verse", "ballad", "alloy", "echo", "shimmer", "system",
+];
+
+fn default_cal_voice() -> String {
+    "marin".to_string()
+}
+
+pub fn sanitize_cal_voice(voice: &str) -> String {
+    let voice = voice.trim().to_ascii_lowercase();
+    if CAL_VOICES.contains(&voice.as_str()) {
+        voice
+    } else {
+        default_cal_voice()
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AsaoSettings {
@@ -35,6 +57,15 @@ pub struct AsaoSettings {
     /// Forces dry run on the Debloat page, also in release builds.
     #[serde(default)]
     pub bloat_dry_run: bool,
+    /// Listen for "Hey Cal" while ASAO is open.
+    #[serde(default)]
+    pub hey_cal_enabled: bool,
+    /// Cal also answers out loud when the request was spoken.
+    #[serde(default = "default_true")]
+    pub voice_replies: bool,
+    /// Voice for spoken answers: a Realtime voice name or "system".
+    #[serde(default = "default_cal_voice")]
+    pub cal_voice: String,
 }
 
 impl Default for AsaoSettings {
@@ -53,6 +84,9 @@ impl Default for AsaoSettings {
             theme: "dark".to_string(),
             residual_min_age_days: crate::residual::DEFAULT_MIN_AGE_DAYS,
             bloat_dry_run: false,
+            hey_cal_enabled: false,
+            voice_replies: true,
+            cal_voice: default_cal_voice(),
         }
     }
 }
@@ -120,6 +154,7 @@ pub fn load_settings(app: &AppHandle) -> AsaoSettings {
                 parsed.always_on_top = true;
                 parsed.residual_min_age_days =
                     crate::residual::sanitize_min_age_days(parsed.residual_min_age_days);
+                parsed.cal_voice = sanitize_cal_voice(&parsed.cal_voice);
                 return parsed;
             }
         }

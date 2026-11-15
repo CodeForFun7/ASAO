@@ -34,6 +34,12 @@ export interface AsaoSettings {
   residualMinAgeDays: number;
   /** Forces dry run on the Debloat page, also in release builds. Edited in settings.json only. */
   bloatDryRun?: boolean;
+  /** Listen for "Hey Cal" while ASAO is open. */
+  heyCalEnabled?: boolean;
+  /** Cal also answers out loud when the request was spoken. */
+  voiceReplies?: boolean;
+  /** Voice for spoken answers (see CAL_VOICES in types/voice.ts). */
+  calVoice?: string;
 }
 
 export interface CompactProcessContext {

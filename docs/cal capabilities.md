@@ -21,6 +21,11 @@ Source studied: `src-python/chatbot/` (graph, prompts, run context, history, all
 - **Safety layer:** each change goes through a confirmation card that lists the items and waits up to 15 minutes. If the user declines, the agent is told not to retry. Protected processes, startup sources and paths are refused in code, whatever the model asks for.
 - **Live UX:** an activity tree, progress lines, a plan panel, a Stop button, and saved transcripts that can be renamed or deleted.
 - **Model:** any OpenAI-compatible endpoint through `base_url`. The default is `gpt-4o-mini`.
+- **Voice** (`src-python/chatbot/voice.py`, `src/stores/voice-store.ts`): the user talks to Cal with the mic button in the composer or, when Settings > Cal Voice > "Hey Cal" is on, by saying "Hey Cal" on any page while ASAO is open.
+  - The service reads the microphone. The wake word and end of speech are detected offline with Vosk (`vosk-model-small-en-us-0.15`, about 40 MB, downloaded on first use). Audio leaves the PC only after the wake word or a mic press.
+  - The request is transcribed with `gpt-transcribe` (falls back to `gpt-4o-mini-transcribe`, then to the offline Vosk text) and sent as a normal chat turn. The written answer is unchanged.
+  - For spoken requests, `/voice/reply` then produces a separate spoken answer: `gpt-realtime-2.1-mini` reads the question and the written answer and says a short, Markdown-free version, streamed as 24 kHz PCM. With the "Windows voice" option or a non-OpenAI endpoint, the chat model writes the spoken text and the Windows voice reads it.
+  - Saying "Hey Cal" while Cal speaks stops the speech. "Hey Cal, stop" while a turn runs stops the turn. A chime plays when a spoken request needs an approval; approvals are still given on the card.
 
 ---
 

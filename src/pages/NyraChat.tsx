@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowUp, Mic, PanelLeft, Plus, RefreshCw, Settings2, Square } from "lucide-react";
+import { AlertTriangle, ArrowUp, PanelLeft, Plus, RefreshCw, Settings2, Square } from "lucide-react";
+import { HeyCalBadge, MicButton, VoiceStatusBar } from "../components/nyra/VoiceControls";
 import { ActivityFeed } from "../components/nyra/ActivityFeed";
 import { ConversationList } from "../components/nyra/ConversationList";
 import { Markdown } from "../components/nyra/Markdown";
@@ -113,6 +114,7 @@ export const NyraChat: React.FC = () => {
             {active && <span className="text-sm font-medium text-lunar-white truncate">{active.title}</span>}
           </div>
           <div className="flex items-center gap-3">
+            <HeyCalBadge />
             <ServiceStatus service={s.service} bridge={s.bridge} onRetry={() => void s.checkHealth().then(s.refreshConversations)} />
             <button
               type="button"
@@ -156,6 +158,7 @@ export const NyraChat: React.FC = () => {
                     </p>
                   </div>
                 </div>
+                <VoiceStatusBar />
                 <StartComposer draft={draft} setDraft={setDraft} onSend={send} onStop={() => void s.stop()} onKeyDown={onKeyDown} busy={busy} />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
                   {suggestions.map((sg) => (
@@ -195,6 +198,7 @@ export const NyraChat: React.FC = () => {
         {shown.length > 0 && (
           <div className="px-6 pb-5 pt-2">
             <div className="max-w-[880px] mx-auto">
+              <VoiceStatusBar />
               <Composer draft={draft} setDraft={setDraft} onSend={send} onStop={() => void s.stop()} onKeyDown={onKeyDown} busy={busy} />
               <p className="text-center text-[10px] text-lunar-muted mt-2">
                 Cal can make mistakes. Check each confirmation before you approve it.
@@ -278,6 +282,7 @@ const Composer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onStop, on
       className="flex-1 min-w-0 resize-none field-sizing-content max-h-40 bg-transparent px-4 py-3 text-sm leading-6 text-lunar-text placeholder:text-lunar-muted outline-none select-text"
     />
     <div className="flex items-center justify-end gap-2 pr-3 shrink-0">
+      <MicButton size="sm" busy={busy} />
       {busy ? (
         <button
           type="button"
@@ -324,14 +329,7 @@ const StartComposer: React.FC<ComposerProps> = ({ draft, setDraft, onSend, onSto
         <Plus className="w-4 h-4" />
       </button>
       <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-lunar-text-sec hover:bg-lunar-hover hover:text-lunar-text"
-          title="Voice input"
-          aria-label="Voice input"
-        >
-          <Mic className="w-4 h-4" />
-        </button>
+        <MicButton size="md" busy={busy} />
         {busy ? (
           <button
             type="button"
