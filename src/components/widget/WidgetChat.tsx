@@ -4,6 +4,7 @@ import { ActivityFeed } from "../nyra/ActivityFeed";
 import { Markdown } from "../nyra/Markdown";
 import { NyraSettingsDialog } from "../nyra/NyraSettingsDialog";
 import { CalMascot } from "../nyra/CalMascot";
+import { MicButton, VoiceStatusBar } from "../nyra/VoiceControls";
 import { useNyraStore } from "../../stores/nyra-store";
 import { openMainWindow } from "../../services/widget";
 import { loadNyraSettings } from "../../services/nyra";
@@ -127,6 +128,7 @@ export const WidgetChat: React.FC = () => {
       </div>
 
       <div className="p-2 pt-0 shrink-0">
+        <VoiceStatusBar />
         <div className="flex items-end rounded-xl border border-lunar-border bg-lunar-bg/50 focus-within:border-lunar-accent transition-colors">
           <textarea
             value={draft}
@@ -137,7 +139,8 @@ export const WidgetChat: React.FC = () => {
             aria-label="Message Cal"
             className="flex-1 min-w-0 resize-none field-sizing-content max-h-24 bg-transparent px-3 py-2 text-xs leading-5 text-lunar-text placeholder:text-lunar-muted outline-none select-text"
           />
-          <div className="p-1.5 shrink-0">
+          <div className="p-1.5 shrink-0 flex items-center gap-1">
+            <MicButton size="sm" busy={busy} />
             {busy ? (
               <button
                 type="button"

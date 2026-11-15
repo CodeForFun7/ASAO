@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useWidgetStore } from "../../stores/widget-store";
+import { useVoiceStore } from "../../stores/voice-store";
 import { WidgetHeader } from "./WidgetHeader";
 import { SystemCondition } from "./SystemCondition";
 import { SystemMetrics } from "./SystemMetrics";
@@ -53,6 +54,9 @@ export const AsaoWidget: React.FC = () => {
       if (cleanup) cleanup();
     };
   }, [initializeWidget]);
+
+  // Voice for the widget's own mic button. "Hey Cal" stays in the main window.
+  useEffect(() => useVoiceStore.getState().start({ widget: true }), []);
 
   const startResize = (dir: ResizeDirection) => (e: React.MouseEvent) => {
     e.preventDefault();

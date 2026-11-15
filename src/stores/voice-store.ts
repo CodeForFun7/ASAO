@@ -4,7 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getSettings } from "../services/widget";
 import { cancelListening, configureVoice, listenToVoiceEvents, startListening, streamSpokenReply } from "../services/voice";
 import { PcmStreamPlayer, SystemSpeaker, playChime } from "../services/voice-audio";
-import { DEFAULT_MODEL } from "../services/nyra";
+import { DEFAULT_MODEL, loadNyraSettings } from "../services/nyra";
 import { useNyraStore } from "./nyra-store";
 import { useProcessStore } from "./process-store";
 import { DEFAULT_CAL_VOICE, type VoiceEvent, type VoicePhase, type VoiceSource } from "../types/voice";
@@ -39,8 +39,12 @@ interface VoiceState {
   error: string;
   prefs: VoicePrefs;
 
-  /** Connects to the service; call once from the main window. Returns a cleanup function. */
-  start(): () => void;
+  /**
+   * Connects to the service; call once per window. The main window also handles "Hey Cal";
+   * the widget window (`widget: true`) only handles requests started with its own mic button.
+   * Returns a cleanup function.
+   */
+  start(options?: { widget?: boolean }): () => void;
   /** Mic button: start listening, stop listening, or stop speaking. */
   toggleMic(): Promise<void>;
   stopSpeaking(): void;
@@ -50,6 +54,10 @@ interface VoiceState {
 }
 
 let started = false;
+/** This window is the desktop widget: no wake word, no page navigation, no config pushes. */
+let widgetMode = false;
+/** The mic button of this window started the request that is in progress. */
+let ownRequest = false;
 let speechAbort: AbortController | null = null;
 let stopPlayback: (() => void) | null = null;
 const notifiedConfirmations = new Set<string>();
@@ -70,8 +78,18 @@ async function bringToFront(): Promise<void> {
   }
 }
 
+function nyraSettings() {
+  // The widget may have started before the key was added in the main window.
+  return widgetMode ? loadNyraSettings() : useNyraStore.getState().settings;
+}
+
+/** Whether a voice event belongs to a request this window started. */
+function isMine(source: VoiceSource): boolean {
+  return source === "wake" ? !widgetMode : ownRequest;
+}
+
 function credentials() {
-  const s = useNyraStore.getState().settings;
+  const s = nyraSettings();
   return { apiKey: s.apiKey, baseUrl: s.baseUrl };
 }
 
@@ -89,6 +107,7 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
   };
 
   const pushConfig = async () => {
+    if (widgetMode) return; // the main window owns the service configuration
     const { prefs } = get();
     await configureVoice({
       ...credentials(),
@@ -129,7 +148,7 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
       system?.stop();
     };
     try {
-      const nyra = useNyraStore.getState().settings;
+      const nyra = nyraSettings();
       await streamSpokenReply(
         { ...credentials(), model: nyra.model || DEFAULT_MODEL, voice, question, answer },
         (event) => {
@@ -173,6 +192,8 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
   };
 
   const handleTranscript = async (text: string, source: VoiceSource) => {
+    if (!isMine(source)) return;
+    ownRequest = false;
     set({ heard: text });
     const nyra = useNyraStore.getState();
     if (nyra.live) {
@@ -181,13 +202,15 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
       settle();
       return;
     }
-    if (!nyra.settings.apiKey) {
+    if (!nyraSettings().apiKey) {
       showError("Add an API key in Cal settings first.");
       set({ phase: "idle", source: null });
       return;
     }
-    useProcessStore.getState().setRoute("assistant");
-    if (source === "wake") void bringToFront();
+    if (!widgetMode) {
+      useProcessStore.getState().setRoute("assistant");
+      if (source === "wake") void bringToFront();
+    }
     set({ phase: "thinking", level: 0 });
     notifiedConfirmations.clear();
     const reply = await nyra.send(text);
@@ -210,31 +233,39 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
         if (get().phase === "listening" && get().source === "button") set({ phase: "preparing" });
         break;
       case "wake":
+        if (widgetMode) break;
         stopSpeech(); // barge-in: talking over Cal stops its answer
         if (get().phase === "speaking") set({ phase: "idle" });
         playChime("wake");
         break;
       case "listening":
+        if (!isMine(event.source)) break;
         if (get().phase !== "thinking") set({ phase: "listening", source: event.source, level: 0, heard: "" });
         break;
       case "level":
         if (get().phase === "listening") set({ level: event.value });
         break;
       case "transcribing":
+        if (!isMine(event.source)) break;
         if (get().phase !== "thinking") set({ phase: "transcribing", level: 0 });
         break;
       case "transcript":
         void handleTranscript(event.text, event.source);
         break;
       case "no_speech":
+        if (!isMine(event.source)) break;
+        ownRequest = false;
         if (event.source === "wake") playChime("miss");
         showError("I didn't catch that.");
         settle();
         break;
       case "cancelled":
+        ownRequest = false;
         settle();
         break;
       case "error":
+        if (widgetMode && !ownRequest) break;
+        ownRequest = false;
         showError(event.message);
         settle();
         break;
@@ -267,9 +298,10 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
     error: "",
     prefs: { heyCal: false, speakReplies: true, voice: DEFAULT_CAL_VOICE },
 
-    start() {
+    start(options) {
       if (started) return () => {};
       started = true;
+      widgetMode = options?.widget ?? false;
       const abort = new AbortController();
 
       void getSettings().then(applySettings).catch(() => undefined);
@@ -277,7 +309,7 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
         () => () => {}
       );
       const unsubscribeNyra = useNyraStore.subscribe((s, prev) => {
-        if (s.settings !== prev.settings) void pushConfig().catch(() => undefined);
+        if (s.settings !== prev.settings && !widgetMode) void pushConfig().catch(() => undefined);
         if (s.liveMessage !== prev.liveMessage) watchConfirmations(s.liveMessage);
       });
 
@@ -299,6 +331,7 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
       return () => {
         abort.abort();
         started = false;
+        ownRequest = false;
         stopSpeech();
         unsubscribeNyra();
         void unlistenSettings.then((fn) => fn());
@@ -312,19 +345,22 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
         return;
       }
       if (phase === "listening" || phase === "preparing") {
+        ownRequest = false;
         set({ phase: "idle", source: null, level: 0 });
         await cancelListening();
         return;
       }
       if (phase !== "idle") return;
-      if (!useNyraStore.getState().settings.apiKey) {
+      if (!nyraSettings().apiKey) {
         showError("Add an API key in Cal settings first.");
         return;
       }
+      ownRequest = true;
       set({ phase: "listening", source: "button", level: 0, heard: "", error: "" });
       try {
         await startListening(credentials());
       } catch (err) {
+        ownRequest = false;
         showError(errorText(err));
         set({ phase: "idle", source: null });
       }
@@ -336,7 +372,7 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
     },
 
     async preview(voice) {
-      if (!useNyraStore.getState().settings.apiKey && voice !== "system") {
+      if (!nyraSettings().apiKey && voice !== "system") {
         showError("Add an API key in Cal settings first.");
         return;
       }
