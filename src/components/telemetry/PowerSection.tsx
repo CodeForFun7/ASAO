@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useTelemetryStore } from "../../stores/telemetry-store";
 import { LineChart } from "./charts";
 import { NA, fmtDuration, fmtNumber, fmtPercent, fmtWatts } from "./format";
-import { Badge, ProgressBarRow, SectionCard, Stat, SubHeading, Unavailable } from "./ui";
+import { Badge, ProgressBarRow, SectionCard, Stat, SubHeading } from "./ui";
 import { deriveSeries, useSeries } from "./useSeries";
 
 const STATE_TEXT: Record<string, string> = {
@@ -27,16 +27,7 @@ export const PowerSection: React.FC = () => {
   }, [rate]);
 
   if (!b) return <SectionCard id="tel-power" title="Battery and power"><div className="tel-skeleton h-32" aria-busy="true" /></SectionCard>;
-  if (!b.hasBattery) {
-    return (
-      <SectionCard id="tel-power" title="Battery and power">
-        <Unavailable
-          title="No battery detected"
-          reason={`This looks like a desktop PC, or Windows reports no battery.${b.acOnline ? " It is running on mains power." : ""}`}
-        />
-      </SectionCard>
-    );
-  }
+  if (!b.hasBattery) return null;
 
   const wear = b.healthPercent !== null ? 100 - b.healthPercent : null;
   const remaining = b.state === "discharging" ? b.timeRemainingSecs : null;
@@ -85,7 +76,7 @@ export const PowerSection: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
         <div>
           <SubHeading>Battery percentage</SubHeading>
           <LineChart
@@ -106,7 +97,6 @@ export const PowerSection: React.FC = () => {
               { key: "battery.charge", label: "Charge", color: "var(--tel-good)", unit: "watts", dashed: true },
             ]}
             height={140}
-            unavailableText="The battery driver reports no charge or discharge rate."
             ariaLabel="Battery power flow"
           />
         </div>

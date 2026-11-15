@@ -47,6 +47,7 @@ export const PerformanceGraph: React.FC = () => {
         data={data}
         series={SERIES}
         height={260}
+        stats
         initiallyHidden={["disk.read", "disk.write", "net.down", "net.up"]}
         ariaLabel="Performance graph"
         unavailableText="No readings in this range yet."

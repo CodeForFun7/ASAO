@@ -161,7 +161,7 @@ interface LineChartProps {
   ariaLabel: string;
 }
 
-const PAD = { top: 8, right: 10, bottom: 20, left: 44 };
+const PAD = { top: 8, right: 10, bottom: 20, left: 60 };
 
 const MAX_POINTS = 360;
 
@@ -170,7 +170,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   series,
   height = 180,
   legend = true,
-  stats = true,
+  stats = false,
   area = false,
   initiallyHidden = [],
   unavailableText = "No readings available on this PC.",

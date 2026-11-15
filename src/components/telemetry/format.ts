@@ -103,10 +103,10 @@ export function titleCase(text: string): string {
 }
 
 // -- Status colors ---------------------------------------------------------------------------------
-// Semantic colors do not change with the theme.
-export const HEALTHY = "#14B8A6";
-export const WARNING = "#F59E0B";
-export const CRITICAL = "#EF4444";
+// Semantic colors come from the app theme.
+export const HEALTHY = "var(--color-lunar-healthy)";
+export const WARNING = "var(--color-lunar-warning)";
+export const CRITICAL = "var(--color-lunar-critical)";
 
 export type Tone = "good" | "warn" | "bad" | "neutral";
 
@@ -141,7 +141,7 @@ export function strainTone(cls: StrainClass | undefined): Tone {
 
 export function strainColor(cls: StrainClass | undefined, score?: number): string {
   if (cls === "critical") return CRITICAL;
-  if (cls === "high") return "#F97316";
+  if (cls === "high") return CRITICAL;
   if (cls === "moderate") return WARNING;
   if (cls === "healthy") return HEALTHY;
   return score === undefined ? "var(--tel-muted)" : HEALTHY;

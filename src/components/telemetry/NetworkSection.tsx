@@ -4,7 +4,7 @@ import { useTelemetryStore } from "../../stores/telemetry-store";
 import { LineChart } from "./charts";
 import { fmtBytes, fmtCount, fmtLinkSpeed, fmtPercent, fmtRate } from "./format";
 import { SERIES_COLORS } from "./PerformanceGraph";
-import { Badge, KeyValue, ProgressBarRow, SectionCard, Stat, SubHeading, Unavailable } from "./ui";
+import { Badge, KeyValue, ProgressBarRow, SectionCard, Stat, SubHeading } from "./ui";
 import { useSeries } from "./useSeries";
 
 export const NetworkSection: React.FC = () => {
@@ -14,6 +14,7 @@ export const NetworkSection: React.FC = () => {
   if (!net) return <SectionCard id="tel-network" title="Network"><div className="tel-skeleton h-40" aria-busy="true" /></SectionCard>;
 
   const a = net.activeAdapter;
+  if (!a) return null;
   const link = a?.linkSpeedBps ?? null;
   // Scale the direction bars to the link speed when known, else to the busiest second so far.
   const linkBytes = link ? link / 8 : null;
@@ -26,18 +27,9 @@ export const NetworkSection: React.FC = () => {
     <SectionCard
       id="tel-network"
       title="Network"
-      subtitle={a ? `${a.name} - ${a.description}` : "No connected network adapter"}
+      subtitle={`${a.name} - ${a.description}`}
     >
-      {!a ? (
-        <Unavailable
-          title="Not connected"
-          reason={
-            net.adapters.length > 0
-              ? "None of the physical network adapters is connected. Virtual adapters (VPN, Hyper-V, WSL) are not counted."
-              : "Windows lists no physical network adapter."
-          }
-        />
-      ) : (
+      {a && (
         <>
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:grid-cols-6">
             <Stat label="Adapter" value={a.name} sub={a.description} />
@@ -48,14 +40,14 @@ export const NetworkSection: React.FC = () => {
             <Stat label="Uploaded" value={fmtBytes(net.sessionUploadedBytes)} sub="since ASAO started" />
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="tel-card-elevated p-3">
               <div className="mb-1 flex items-center gap-2">
                 <ArrowDown className="h-4 w-4" style={{ color: SERIES_COLORS.net }} aria-hidden="true" />
                 <span className="text-xs font-medium text-[var(--tel-text-2)]">Download</span>
                 <span className="ml-auto text-lg font-semibold">{fmtRate(net.downloadBytesPerSec)}</span>
               </div>
-              <ProgressBarRow label="Share of link speed" value={pct(net.downloadBytesPerSec)} color={SERIES_COLORS.net} right={link ? undefined : "link speed unknown"} />
+              <ProgressBarRow label="Share of link speed" value={pct(net.downloadBytesPerSec)} color={SERIES_COLORS.net} />
               <p className="mt-1 text-[10px] text-[var(--tel-muted)]">
                 Peak {fmtRate(stats?.["net.down"]?.max ?? null)}, average {fmtRate(stats?.["net.down"]?.avg ?? null)}
               </p>
@@ -66,14 +58,14 @@ export const NetworkSection: React.FC = () => {
                 <span className="text-xs font-medium text-[var(--tel-text-2)]">Upload</span>
                 <span className="ml-auto text-lg font-semibold">{fmtRate(net.uploadBytesPerSec)}</span>
               </div>
-              <ProgressBarRow label="Share of link speed" value={pct(net.uploadBytesPerSec)} color={SERIES_COLORS.net} right={link ? undefined : "link speed unknown"} />
+              <ProgressBarRow label="Share of link speed" value={pct(net.uploadBytesPerSec)} color={SERIES_COLORS.net} />
               <p className="mt-1 text-[10px] text-[var(--tel-muted)]">
                 Peak {fmtRate(stats?.["net.up"]?.max ?? null)}, average {fmtRate(stats?.["net.up"]?.avg ?? null)}
               </p>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-x-8 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
             <div>
               <SubHeading>Packets</SubHeading>
               <KeyValue label="Received" value={fmtCount(a.rxPackets)} />
@@ -93,7 +85,7 @@ export const NetworkSection: React.FC = () => {
         </>
       )}
 
-      <div className="mt-4">
+      <div>
         <SubHeading>Throughput</SubHeading>
         <LineChart
           data={speed}
@@ -102,7 +94,7 @@ export const NetworkSection: React.FC = () => {
             { key: "net.up", label: "Upload", color: SERIES_COLORS.net, unit: "rate", dashed: true },
           ]}
           height={160}
-          unavailableText="Network counters are not available on this PC."
+          stats
           ariaLabel="Network download and upload speed"
         />
       </div>

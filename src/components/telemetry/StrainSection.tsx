@@ -62,7 +62,7 @@ export const StrainSection: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
         <div>
           <SubHeading>What adds to the score</SubHeading>
           <div className="mb-2 flex h-3 w-full overflow-hidden rounded-full" style={{ background: "var(--tel-track)" }} role="img" aria-label="Share of each resource in the strain score">
@@ -120,7 +120,7 @@ export const StrainSection: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-4 rounded-lg border p-3" style={{ borderColor: b && !b.expectedWorkload ? TONE_COLOR.warn : "var(--tel-border)", background: "var(--tel-elevated)" }}>
+      <div className="rounded-lg border p-3" style={{ borderColor: b && !b.expectedWorkload ? TONE_COLOR.warn : "var(--tel-border)", background: "var(--tel-elevated)" }}>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold">Detected bottleneck</span>
           {b ? (
@@ -147,7 +147,7 @@ export const StrainSection: React.FC = () => {
         )}
       </div>
 
-      <div className="mt-4">
+      <div>
         <SubHeading>Strain history</SubHeading>
         <LineChart
           data={history}
@@ -156,7 +156,7 @@ export const StrainSection: React.FC = () => {
           legend={false}
           marks={[
             { value: 35, label: "Moderate", color: "var(--tel-warn)" },
-            { value: 58, label: "High", color: "#F97316" },
+            { value: 58, label: "High", color: "var(--tel-bad)" },
             { value: 82, label: "Critical", color: "var(--tel-bad)" },
           ]}
           ariaLabel="System strain history"

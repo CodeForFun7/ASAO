@@ -70,7 +70,7 @@ const CpuCard: React.FC<{ s: TelemetrySnapshot }> = ({ s }) => {
     <CardShell title="CPU" target="tel-cpu" tone={tone} statusLabel={`CPU load ${tone === "good" ? "normal" : tone === "warn" ? "elevated" : "high"}`}>
       <Big>{fmtPercent(s.cpu.usage)}</Big>
       <Sparkline values={spark} color="var(--tel-cpu)" max={100} label="CPU use, last minute" />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 [&>*:last-child:nth-child(odd)]:col-span-2">
         <Stat label="Clock" value={fmtMhz(s.cpu.frequencyMhz)} reason="Clock speed counters are not available." />
         <Stat
           label="Temperature"
@@ -91,7 +91,7 @@ const RamCard: React.FC<{ s: TelemetrySnapshot }> = ({ s }) => {
     <CardShell title="RAM" target="tel-memory" tone={tone} statusLabel={`Memory use ${tone === "good" ? "normal" : tone === "warn" ? "elevated" : "high"}`}>
       <Big>{fmtPercent(s.memory.usagePercent)}</Big>
       <Sparkline values={spark} color="var(--tel-ram)" max={100} label="Memory use, last minute" />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 [&>*:last-child:nth-child(odd)]:col-span-2">
         <Stat label="Used" value={fmtBytes(s.memory.usedBytes)} sub={`of ${fmtBytes(s.memory.totalBytes)}`} />
         <Stat label="Available" value={fmtBytes(s.memory.availableBytes)} />
         <Stat label="Peak" value={fmtPercent(sessionStat(s, "mem.usage", "max"))} sub="since ASAO started" />
@@ -118,7 +118,7 @@ const GpuCard: React.FC<{ s: TelemetrySnapshot }> = ({ s }) => {
     >
       <Big>{usage === null ? <span className="text-[var(--tel-muted)] text-2xl">Unsupported</span> : fmtPercent(usage)}</Big>
       <Sparkline values={spark} color="var(--tel-gpu)" max={100} label="GPU use, last minute" />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 [&>*:last-child:nth-child(odd)]:col-span-2">
         <Stat
           label={hasOwnMemory ? "VRAM" : "Shared memory"}
           value={
@@ -152,7 +152,7 @@ const StrainCard: React.FC<{ s: TelemetrySnapshot }> = ({ s }) => {
         <Badge tone={strainTone(cls)}>{titleCase(cls)}</Badge>
       </div>
       <Sparkline values={spark} color={color} max={100} label="System strain, last minute" />
-      <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 [&>*:last-child:nth-child(odd)]:col-span-2">
         <Stat
           label="Bottleneck"
           value={b ? (b.expectedWorkload ? `${b.label} (expected)` : b.label) : "None"}
@@ -187,10 +187,10 @@ export const OverviewCards: React.FC = () => {
   }
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <StrainCard s={snapshot} />
       <CpuCard s={snapshot} />
       <RamCard s={snapshot} />
-      <GpuCard s={snapshot} />
-      <StrainCard s={snapshot} />
+      {snapshot.gpu.usage !== null && <GpuCard s={snapshot} />}
     </div>
   );
 };

@@ -4,7 +4,7 @@ import type { GpuAdapterTelemetry } from "../../types/telemetry";
 import { LineChart } from "./charts";
 import { fmtBytes, fmtMhz, fmtPercent, fmtTemp, fmtWatts, loadTone } from "./format";
 import { SERIES_COLORS } from "./PerformanceGraph";
-import { Badge, KeyValue, ProgressBarRow, SectionCard, Stat, SubHeading, Unavailable } from "./ui";
+import { Badge, KeyValue, ProgressBarRow, SectionCard, Stat, SubHeading } from "./ui";
 import { useSeries } from "./useSeries";
 
 const NO_SENSOR = "This GPU's driver does not report this to normal programs. NVIDIA drivers do.";
@@ -24,35 +24,21 @@ const AdapterDetails: React.FC<{ g: GpuAdapterTelemetry; primary: boolean }> = (
         </div>
         {g.thermalThrottling === true && <Badge tone="bad">Thermal throttling</Badge>}
       </div>
-      <div className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
-        <div>
-          <KeyValue label="Utilization" value={fmtPercent(g.usagePercent)} reason="GPU engine counters are not available." />
-          <KeyValue label="3D" value={fmtPercent(g.usage3dPercent)} reason="GPU engine counters are not available." />
-          <KeyValue label="Compute" value={fmtPercent(g.usageComputePercent)} reason="GPU engine counters are not available." />
-          <KeyValue label="Copy" value={fmtPercent(g.usageCopyPercent)} reason="GPU engine counters are not available." />
-          <KeyValue label="Video" value={fmtPercent(g.usageVideoPercent)} reason="GPU engine counters are not available." />
-        </div>
-        <div>
-          <KeyValue
-            label="Dedicated memory"
-            value={g.vramUsedBytes !== null ? `${fmtBytes(g.vramUsedBytes)}${hasOwnMemory ? ` of ${fmtBytes(g.vramTotalBytes)}` : ""}` : "N/A"}
-            reason="GPU memory counters are not available."
-          />
-          <KeyValue
-            label="Shared memory"
-            value={g.sharedUsedBytes !== null ? `${fmtBytes(g.sharedUsedBytes)} of ${fmtBytes(g.sharedTotalBytes)}` : "N/A"}
-            reason="GPU memory counters are not available."
-          />
-          <KeyValue label="Temperature" value={fmtTemp(g.temperatureC)} reason={NO_SENSOR} />
-          <KeyValue label="Hotspot" value={fmtTemp(g.hotspotC)} reason="Neither Windows nor NVIDIA's command-line tool reports a hotspot reading." />
-          <KeyValue label="Fan" value={g.fanRpm !== null ? `${g.fanRpm.toFixed(0)} RPM` : g.fanPercent !== null ? `${g.fanPercent.toFixed(0)}%` : "N/A"} reason={NO_SENSOR} />
-        </div>
-        <div>
-          <KeyValue label="Core clock" value={fmtMhz(g.coreClockMhz)} reason={NO_SENSOR} />
-          <KeyValue label="Memory clock" value={fmtMhz(g.memoryClockMhz)} reason={NO_SENSOR} />
-          <KeyValue label="Power" value={fmtWatts(g.powerW)} reason={NO_SENSOR} />
-          <KeyValue label="Sensor source" value={g.sensorSource ?? "N/A"} reason={NO_SENSOR} />
-        </div>
+      <div className="grid grid-cols-1 gap-x-10 sm:grid-cols-2 xl:grid-cols-3">
+        <KeyValue label="Utilization" value={fmtPercent(g.usagePercent)} reason="GPU engine counters are not available." />
+        <KeyValue label="3D" value={fmtPercent(g.usage3dPercent)} reason="GPU engine counters are not available." />
+        <KeyValue label="Compute" value={fmtPercent(g.usageComputePercent)} reason="GPU engine counters are not available." />
+        <KeyValue label="Copy" value={fmtPercent(g.usageCopyPercent)} reason="GPU engine counters are not available." />
+        <KeyValue label="Video" value={fmtPercent(g.usageVideoPercent)} reason="GPU engine counters are not available." />
+        <KeyValue label="Dedicated memory" value={g.vramUsedBytes !== null ? `${fmtBytes(g.vramUsedBytes)}${hasOwnMemory ? ` of ${fmtBytes(g.vramTotalBytes)}` : ""}` : "N/A"} reason="GPU memory counters are not available." />
+        <KeyValue label="Shared memory" value={g.sharedUsedBytes !== null ? `${fmtBytes(g.sharedUsedBytes)} of ${fmtBytes(g.sharedTotalBytes)}` : "N/A"} reason="GPU memory counters are not available." />
+        <KeyValue label="Temperature" value={fmtTemp(g.temperatureC)} reason={NO_SENSOR} />
+        <KeyValue label="Hotspot" value={fmtTemp(g.hotspotC)} reason="Neither Windows nor NVIDIA's command-line tool reports a hotspot reading." />
+        <KeyValue label="Fan" value={g.fanRpm !== null ? `${g.fanRpm.toFixed(0)} RPM` : g.fanPercent !== null ? `${g.fanPercent.toFixed(0)}%` : "N/A"} reason={NO_SENSOR} />
+        <KeyValue label="Core clock" value={fmtMhz(g.coreClockMhz)} reason={NO_SENSOR} />
+        <KeyValue label="Memory clock" value={fmtMhz(g.memoryClockMhz)} reason={NO_SENSOR} />
+        <KeyValue label="Power" value={fmtWatts(g.powerW)} reason={NO_SENSOR} />
+        <KeyValue label="Sensor source" value={g.sensorSource ?? "N/A"} />
       </div>
       {g.vramTotalBytes && hasOwnMemory && g.vramUsedBytes !== null && (
         <div className="mt-2">
@@ -79,13 +65,7 @@ export const GpuSection: React.FC = () => {
   if (!gpu) return <SectionCard id="tel-gpu" title="GPU"><div className="tel-skeleton h-40" aria-busy="true" /></SectionCard>;
 
   const primary = gpu.primary !== null ? gpu.adapters[gpu.primary] : undefined;
-  if (gpu.adapters.length === 0 && gpu.usage === null) {
-    return (
-      <SectionCard id="tel-gpu" title="GPU">
-        <Unavailable title="No GPU readings" reason="Windows did not list a graphics adapter or its performance counters on this PC." />
-      </SectionCard>
-    );
-  }
+  if (gpu.adapters.length === 0 && gpu.usage === null) return null;
 
   const has = (w: typeof usage, key: string) => (w.stats[key]?.samples ?? 0) > 0;
   const vramTotal = primary?.vramTotalBytes ?? undefined;
@@ -97,15 +77,10 @@ export const GpuSection: React.FC = () => {
       title="GPU"
       subtitle={primary ? `${primary.name}${gpu.adapters.length > 1 ? ` and ${gpu.adapters.length - 1} more` : ""}` : undefined}
     >
-      <div className="mb-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-x-4 gap-y-3 text-center">
         <Stat label="Utilization" value={fmtPercent(gpu.usage)} tone={gpu.usage === null ? undefined : loadTone(gpu.usage, 85, 97)} reason="GPU engine counters are not available." />
         <Stat label="Peak" value={fmtPercent(stats?.["gpu.usage"]?.max ?? null)} sub="since ASAO started" />
         <Stat label="Average" value={fmtPercent(stats?.["gpu.usage"]?.avg ?? null)} sub="since ASAO started" />
-        <Stat
-          label="Reading"
-          value="3D engine"
-          sub="Same reading as the strain score"
-        />
       </div>
 
       <div className="space-y-3">
@@ -114,7 +89,7 @@ export const GpuSection: React.FC = () => {
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
         <div>
           <SubHeading>Utilization</SubHeading>
           <LineChart
@@ -123,24 +98,24 @@ export const GpuSection: React.FC = () => {
             height={150}
             area
             legend={false}
-            unavailableText="GPU engine counters are not available on this PC."
             ariaLabel="GPU utilization"
           />
         </div>
-        <div>
-          <SubHeading>{hasOwnMemory ? "Video memory" : "Dedicated video memory"}</SubHeading>
-          <LineChart
-            data={vram}
-            series={[{ key: "gpu.vram", label: "Dedicated memory", color: SERIES_COLORS.gpu, unit: "bytes", max: hasOwnMemory ? vramTotal : undefined }]}
-            height={150}
-            legend={false}
-            unavailableText="GPU memory counters are not available on this PC."
-            ariaLabel="GPU dedicated memory"
-          />
-        </div>
-        <div>
-          <SubHeading>Temperature</SubHeading>
-          {has(temp, "gpu.temp") ? (
+        {(vram.stats["gpu.vram"]?.max ?? 0) > 0 && (
+          <div>
+            <SubHeading>{hasOwnMemory ? "Video memory" : "Dedicated video memory"}</SubHeading>
+            <LineChart
+              data={vram}
+              series={[{ key: "gpu.vram", label: "Dedicated memory", color: SERIES_COLORS.gpu, unit: "bytes", max: hasOwnMemory ? vramTotal : undefined }]}
+              height={150}
+              legend={false}
+              ariaLabel="GPU dedicated memory"
+            />
+          </div>
+        )}
+        {has(temp, "gpu.temp") && (
+          <div>
+            <SubHeading>Temperature</SubHeading>
             <LineChart
               data={temp}
               series={[{ key: "gpu.temp", label: "GPU", color: "var(--tel-warn)", unit: "celsius" }]}
@@ -149,13 +124,11 @@ export const GpuSection: React.FC = () => {
               marks={[{ value: 80, label: "Warm", color: "var(--tel-warn)" }]}
               ariaLabel="GPU temperature"
             />
-          ) : (
-            <Unavailable compact title="GPU temperature unsupported" reason="Only NVIDIA drivers report GPU temperature to normal programs. This GPU's driver does not." />
-          )}
-        </div>
-        <div>
-          <SubHeading>Clock speed</SubHeading>
-          {has(clock, "gpu.clock") ? (
+          </div>
+        )}
+        {has(clock, "gpu.clock") && (
+          <div>
+            <SubHeading>Clock speed</SubHeading>
             <LineChart
               data={clock}
               series={[{ key: "gpu.clock", label: "Core clock", color: SERIES_COLORS.gpu, unit: "mhz" }]}
@@ -163,24 +136,20 @@ export const GpuSection: React.FC = () => {
               legend={false}
               ariaLabel="GPU clock speed"
             />
-          ) : (
-            <Unavailable compact title="GPU clock unsupported" reason="Only NVIDIA drivers report GPU clocks to normal programs. This GPU's driver does not." />
-          )}
-        </div>
-        <div className="xl:col-span-2">
-          <SubHeading>Power</SubHeading>
-          {has(power, "gpu.power") ? (
+          </div>
+        )}
+        {has(power, "gpu.power") && (
+          <div>
+            <SubHeading>Power</SubHeading>
             <LineChart
               data={power}
               series={[{ key: "gpu.power", label: "Power draw", color: SERIES_COLORS.gpu, unit: "watts" }]}
-              height={130}
+              height={150}
               legend={false}
               ariaLabel="GPU power draw"
             />
-          ) : (
-            <Unavailable compact title="GPU power unsupported" reason="Only NVIDIA drivers report GPU power to normal programs. This GPU's driver does not." />
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </SectionCard>
   );

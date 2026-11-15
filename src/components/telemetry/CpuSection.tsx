@@ -4,13 +4,10 @@ import type { CpuTelemetry } from "../../types/telemetry";
 import { LineChart } from "./charts";
 import { fmtMhz, fmtPercent, fmtTemp, fmtWatts, loadTone, TONE_COLOR } from "./format";
 import { SERIES_COLORS } from "./PerformanceGraph";
-import { SectionCard, Stat, SubHeading, Unavailable } from "./ui";
+import { SectionCard, Stat, SubHeading } from "./ui";
 import { useSeries } from "./useSeries";
 
 const CoreGrid: React.FC<{ cpu: CpuTelemetry }> = ({ cpu }) => {
-  if (cpu.perCore.length === 0) {
-    return <Unavailable compact title="Per-core load unavailable" reason="Windows did not return per-processor times." />;
-  }
   return (
     <div
       className="grid gap-1.5"
@@ -92,12 +89,14 @@ export const CpuSection: React.FC = () => {
         <Stat label="User-mode load" value={fmtPercent(cpu.userPercent, 1)} sub="Programs and services" />
       </div>
 
-      <div className="mt-4">
-        <SubHeading>Load per logical processor</SubHeading>
-        <CoreGrid cpu={cpu} />
-      </div>
+      {cpu.perCore.length > 0 && (
+        <div>
+          <SubHeading>Load per logical processor</SubHeading>
+          <CoreGrid cpu={cpu} />
+        </div>
+      )}
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
         <div>
           <SubHeading>Utilization</SubHeading>
           <LineChart
@@ -109,6 +108,7 @@ export const CpuSection: React.FC = () => {
             ariaLabel="CPU utilization"
           />
         </div>
+        {(clock.stats["cpu.clock"]?.samples ?? 0) > 0 && (
         <div>
           <SubHeading>Clock speed</SubHeading>
           <LineChart
@@ -117,13 +117,13 @@ export const CpuSection: React.FC = () => {
             height={150}
             legend={false}
             marks={cpu.baseMhz ? [{ value: cpu.baseMhz, label: "Base clock", color: "var(--tel-muted)" }] : []}
-            unavailableText="Clock speed counters are not available on this PC."
             ariaLabel="CPU clock speed"
           />
         </div>
-        <div>
-          <SubHeading>Temperature</SubHeading>
-          {(temp.stats["cpu.temp"]?.samples ?? 0) > 0 ? (
+        )}
+        {(temp.stats["cpu.temp"]?.samples ?? 0) > 0 && (
+          <div>
+            <SubHeading>Temperature</SubHeading>
             <LineChart
               data={temp}
               series={[{ key: "cpu.temp", label: "CPU", color: "var(--tel-warn)", unit: "celsius" }]}
@@ -131,17 +131,11 @@ export const CpuSection: React.FC = () => {
               legend={false}
               ariaLabel="CPU temperature"
             />
-          ) : (
-            <Unavailable
-              compact
-              title="CPU temperature unsupported"
-              reason="Windows exposes no CPU temperature sensor to normal programs on this PC. Reading one needs a kernel driver. Other sensors are listed under Thermal."
-            />
-          )}
-        </div>
-        <div>
-          <SubHeading>Package power</SubHeading>
-          {(power.stats["cpu.power"]?.samples ?? 0) > 0 ? (
+          </div>
+        )}
+        {(power.stats["cpu.power"]?.samples ?? 0) > 0 && (
+          <div>
+            <SubHeading>Package power</SubHeading>
             <LineChart
               data={power}
               series={[{ key: "cpu.power", label: "Package power", color: SERIES_COLORS.cpu, unit: "watts" }]}
@@ -149,10 +143,8 @@ export const CpuSection: React.FC = () => {
               legend={false}
               ariaLabel="CPU package power"
             />
-          ) : (
-            <Unavailable compact title="CPU power unsupported" reason="This CPU does not expose an energy meter to Windows." />
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </SectionCard>
   );

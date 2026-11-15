@@ -3,7 +3,7 @@ import { useTelemetryStore } from "../../stores/telemetry-store";
 import type { SensorTelemetry } from "../../types/telemetry";
 import { LineChart } from "./charts";
 import { TONE_COLOR, fmtTemp, tempTone } from "./format";
-import { Badge, SectionCard, Stat, SubHeading, Unavailable } from "./ui";
+import { Badge, SectionCard, Stat, SubHeading } from "./ui";
 import { useSeries } from "./useSeries";
 
 const KIND_LABEL: Record<SensorTelemetry["kind"], string> = {
@@ -58,52 +58,34 @@ export const ThermalSection: React.FC = () => {
   const gpu = useTelemetryStore((s) => s.snapshot?.gpu);
   if (!thermal) return <SectionCard id="tel-thermal" title="Thermal"><div className="tel-skeleton h-32" aria-busy="true" /></SectionCard>;
 
+  if (thermal.sensors.length === 0) return null;
   const fans = (gpu?.adapters ?? []).filter((g) => g.fanRpm !== null || g.fanPercent !== null);
 
   return (
     <SectionCard
       id="tel-thermal"
       title="Thermal"
-      subtitle="Only sensors this PC really exposes are shown, each with its source. ACPI zones are not labeled as the CPU."
+      subtitle="Each sensor is shown with its source. ACPI zones are not labeled as the CPU."
     >
-      {thermal.sensors.length === 0 ? (
-        <Unavailable title="No temperature sensors" reason="Windows exposes no temperature sensor to normal programs on this PC." />
-      ) : (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-          {thermal.sensors.map((s) => (
-            <SensorCard key={s.id} sensor={s} />
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
+        {thermal.sensors.map((s) => (
+          <SensorCard key={s.id} sensor={s} />
+        ))}
+      </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {fans.length > 0 && (
         <div>
           <SubHeading>Fans</SubHeading>
-          {fans.length > 0 ? (
-            <ul className="space-y-1">
-              {fans.map((g) => (
-                <li key={g.name} className="flex justify-between text-xs">
-                  <span className="text-[var(--tel-text-2)]">{g.name}</span>
-                  <span className="font-medium">{g.fanRpm !== null ? `${g.fanRpm.toFixed(0)} RPM` : `${g.fanPercent?.toFixed(0)}% of maximum speed`}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Unavailable compact title="Fan speed unsupported" reason="Windows has no standard fan interface for normal programs. NVIDIA drivers report a GPU fan percentage when present." />
-          )}
-        </div>
-        <div>
-          <SubHeading>Not available on this PC</SubHeading>
-          <ul className="space-y-1.5">
-            {thermal.unavailable.map((u) => (
-              <li key={u.label} className="text-xs">
-                <span className="font-medium text-[var(--tel-text-2)]">{u.label}: </span>
-                <span className="text-[var(--tel-muted)]">{u.reason}</span>
+          <ul className="space-y-1">
+            {fans.map((g) => (
+              <li key={g.name} className="flex justify-between text-xs">
+                <span className="text-[var(--tel-text-2)]">{g.name}</span>
+                <span className="font-medium">{g.fanRpm !== null ? `${g.fanRpm.toFixed(0)} RPM` : `${g.fanPercent?.toFixed(0)}% of maximum speed`}</span>
               </li>
             ))}
           </ul>
         </div>
-      </div>
+      )}
     </SectionCard>
   );
 };

@@ -40,8 +40,8 @@ export const MemorySection: React.FC = () => {
 
   return (
     <SectionCard id="tel-memory" title="Memory" subtitle={`${fmtBytes(mem.totalBytes)} installed`}>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[auto_1fr_1fr]">
-        <div className="flex flex-col items-center gap-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto_1.2fr_1fr]">
+        <div className="flex flex-col items-center justify-center gap-3 lg:px-4">
           <Donut
             segments={usedVsAvailable}
             label="Used versus available memory"
@@ -64,16 +64,16 @@ export const MemorySection: React.FC = () => {
           </div>
         </div>
 
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col">
           <SubHeading>Where the memory is</SubHeading>
-          {known ? (
+          {known && (
             <>
-              <div className="flex h-3 w-full overflow-hidden rounded-full" style={{ background: "var(--tel-track)" }} role="img" aria-label="Memory composition">
+              <div className="flex h-4 w-full overflow-hidden rounded-full" style={{ background: "var(--tel-track)" }} role="img" aria-label="Memory composition">
                 {parts.map((p) => (
                   <div key={p.label} title={`${p.label}: ${fmtBytes(p.value)}`} style={{ width: `${(p.value / mem.totalBytes) * 100}%`, background: p.color, transition: "width 0.5s ease" }} />
                 ))}
               </div>
-              <ul className="mt-2 space-y-0.5">
+              <ul className="mt-3 flex flex-1 flex-col justify-around gap-1">
                 {parts.map((p) => (
                   <li key={p.label} className="flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1.5 text-[var(--tel-text-2)]">
@@ -88,8 +88,6 @@ export const MemorySection: React.FC = () => {
                 Used = in use + modified. Available = standby + free. Cached (standby + modified) overlaps Used by the modified pages, so it is not added again.
               </p>
             </>
-          ) : (
-            <p className="text-xs text-[var(--tel-muted)]">Memory list counters are not available on this PC.</p>
           )}
         </div>
 
@@ -116,14 +114,14 @@ export const MemorySection: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
         <Stat label="Peak use" value={fmtPercent(stats?.["mem.usage"]?.max ?? null)} sub="since ASAO started" />
         <Stat label="Average use" value={fmtPercent(stats?.["mem.usage"]?.avg ?? null)} sub="since ASAO started" />
         <Stat label="Lowest use" value={fmtPercent(stats?.["mem.usage"]?.min ?? null)} sub="since ASAO started" />
         <Stat label="Commit charge" value={fmtPercent(mem.commitPercent)} tone={loadTone(mem.commitPercent, 80, 95)} sub="of the commit limit" />
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
         <div>
           <SubHeading>Memory use</SubHeading>
           <LineChart

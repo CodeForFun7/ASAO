@@ -1,19 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import "../styles/telemetry.css";
 import { useProcessStore } from "../stores/process-store";
 import { useTelemetryStore } from "../stores/telemetry-store";
 import { CpuSection } from "../components/telemetry/CpuSection";
 import { DiskSection } from "../components/telemetry/DiskSection";
-import { EventsSection } from "../components/telemetry/EventsSection";
 import { GpuSection } from "../components/telemetry/GpuSection";
-import { InsightsSection } from "../components/telemetry/InsightsSection";
 import { MemorySection } from "../components/telemetry/MemorySection";
 import { NetworkSection } from "../components/telemetry/NetworkSection";
 import { OverviewCards, scrollToSection } from "../components/telemetry/OverviewCards";
 import { PerformanceGraph } from "../components/telemetry/PerformanceGraph";
 import { PowerSection } from "../components/telemetry/PowerSection";
-import { ProcessSection } from "../components/telemetry/ProcessSection";
 import { StrainSection } from "../components/telemetry/StrainSection";
 import { ThermalSection } from "../components/telemetry/ThermalSection";
 import { TextButton } from "../components/telemetry/ui";
@@ -21,6 +18,7 @@ import { TextButton } from "../components/telemetry/ui";
 const SECTIONS: { id: string; label: string }[] = [
   { id: "tel-overview", label: "Overview" },
   { id: "tel-performance", label: "Performance" },
+  { id: "tel-strain", label: "Strain" },
   { id: "tel-cpu", label: "CPU" },
   { id: "tel-memory", label: "Memory" },
   { id: "tel-gpu", label: "GPU" },
@@ -28,10 +26,6 @@ const SECTIONS: { id: string; label: string }[] = [
   { id: "tel-network", label: "Network" },
   { id: "tel-power", label: "Battery" },
   { id: "tel-thermal", label: "Thermal" },
-  { id: "tel-strain", label: "Strain" },
-  { id: "tel-events", label: "Events" },
-  { id: "tel-processes", label: "Processes" },
-  { id: "tel-insights", label: "Insights" },
 ];
 
 /** True when no snapshot has arrived for several seconds (monitoring paused, or the backend stopped). */
@@ -45,8 +39,9 @@ function useStale(): boolean {
   return last > 0 && now - last > 6000;
 }
 
-const SectionNav: React.FC = () => {
+const SectionNav: React.FC<{ hidden: string[] }> = ({ hidden }) => {
   const [active, setActive] = useState("tel-overview");
+  const sections = SECTIONS.filter((s) => !hidden.includes(s.id));
   useEffect(() => {
     const root = document.getElementById("tel-scroll");
     if (!root) return;
@@ -57,12 +52,13 @@ const SectionNav: React.FC = () => {
       },
       { root, rootMargin: "-48px 0px -65% 0px", threshold: 0 }
     );
-    SECTIONS.forEach((s) => {
+    sections.forEach((s) => {
       const el = document.getElementById(s.id);
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hidden.join("|")]);
   return (
     <nav
       aria-label="Telemetry sections"
@@ -70,7 +66,7 @@ const SectionNav: React.FC = () => {
       style={{ background: "var(--tel-bg)", borderColor: "var(--tel-border)" }}
     >
       <ul className="flex gap-1">
-        {SECTIONS.map((s) => (
+        {sections.map((s) => (
           <li key={s.id}>
             <button
               type="button"
@@ -102,6 +98,18 @@ export const Telemetry: React.FC = () => {
   const ready = useTelemetryStore((s) => s.snapshot?.ready ?? true);
   const monitoring = useProcessStore((s) => s.monitoringStatus);
   const stale = useStale();
+  // Sections the page leaves out because this PC has nothing to show for them.
+  const hiddenKey = useTelemetryStore((s) => {
+    const snap = s.snapshot;
+    if (!snap) return "";
+    const out: string[] = [];
+    if (!snap.battery.hasBattery) out.push("tel-power");
+    if (snap.gpu.adapters.length === 0 && snap.gpu.usage === null) out.push("tel-gpu");
+    if (!snap.network.activeAdapter) out.push("tel-network");
+    if (snap.thermal.sensors.length === 0) out.push("tel-thermal");
+    return out.join("|");
+  });
+  const hiddenSections = useMemo(() => (hiddenKey ? hiddenKey.split("|") : []), [hiddenKey]);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -126,7 +134,7 @@ export const Telemetry: React.FC = () => {
           <p className="text-xs text-[var(--tel-muted)]">Live readings from this PC. Anything it cannot measure is marked N/A or Unsupported.</p>
         </div>
 
-        <SectionNav />
+        <SectionNav hidden={hiddenSections} />
 
         {status === "error" && !snapshot && (
           <div className="tel-card mb-4 flex flex-col items-center gap-2 p-6 text-center" role="alert">
@@ -163,6 +171,7 @@ export const Telemetry: React.FC = () => {
             <OverviewCards />
           </div>
           <PerformanceGraph />
+          <StrainSection />
           <CpuSection />
           <MemorySection />
           <GpuSection />
@@ -170,10 +179,6 @@ export const Telemetry: React.FC = () => {
           <NetworkSection />
           <PowerSection />
           <ThermalSection />
-          <StrainSection />
-          <EventsSection />
-          <ProcessSection />
-          <InsightsSection />
         </div>
       </div>
     </div>

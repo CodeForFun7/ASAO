@@ -16,23 +16,19 @@ import {
   tempTone,
 } from "./format";
 import { SERIES_COLORS } from "./PerformanceGraph";
-import { Badge, KeyValue, ProgressBarRow, SectionCard, Stat, SubHeading, TextButton, Unavailable } from "./ui";
+import { Badge, KeyValue, ProgressBarRow, SectionCard, Stat, SubHeading, TextButton } from "./ui";
 import { useSeries } from "./useSeries";
 
 const HEALTH_TONE: Record<string, "good" | "warn" | "bad"> = { Healthy: "good", Warning: "warn", Unhealthy: "bad" };
 
-const DriveHealthPanel: React.FC<{ disk: DiskEntry; health: DriveHealth | undefined }> = ({ disk, health }) => {
-  if (!health) return <p className="text-[11px] text-[var(--tel-muted)]">Health has not been read yet.</p>;
+const DriveHealthPanel: React.FC<{ health: DriveHealth | undefined }> = ({ health }) => {
+  if (!health) return null;
   const nvme = health.nvme;
   return (
-    <div className="mt-2 rounded-md border p-2" style={{ borderColor: "var(--tel-border)" }}>
+    <div className="rounded-md border p-2" style={{ borderColor: "var(--tel-border)" }}>
       <div className="mb-1 flex items-center justify-between">
         <span className="text-[11px] font-medium text-[var(--tel-text-2)]">Drive health</span>
-        {health.healthStatus ? (
-          <Badge tone={HEALTH_TONE[health.healthStatus] ?? "neutral"}>{health.healthStatus}</Badge>
-        ) : (
-          <span className="text-[11px] text-[var(--tel-muted)]">{NA}</span>
-        )}
+        {health.healthStatus && <Badge tone={HEALTH_TONE[health.healthStatus] ?? "neutral"}>{health.healthStatus}</Badge>}
       </div>
       <div className="grid grid-cols-2 gap-x-4">
         <KeyValue label="Wear (life used)" value={health.wearPercent !== null ? `${health.wearPercent.toFixed(0)}%` : NA} reason="The drive did not report wear." />
@@ -51,9 +47,6 @@ const DriveHealthPanel: React.FC<{ disk: DiskEntry; health: DriveHealth | undefi
         </p>
       )}
       <p className="mt-1 text-[10px] text-[var(--tel-muted)]">Source: {health.source}</p>
-      {disk.mediaType === "HDD" && !health.nvme && health.wearPercent === null && (
-        <p className="mt-1 text-[10px] text-[var(--tel-muted)]">Full SMART attributes for SATA drives need administrator rights.</p>
-      )}
     </div>
   );
 };
@@ -67,7 +60,7 @@ const DiskCard: React.FC<{ disk: DiskEntry; health: DriveHealth | undefined }> =
   const usedPct = volumeTotal > 0 ? (disk.usedBytes / volumeTotal) * 100 : null;
   return (
     <div className="tel-card-elevated p-3">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold">{disk.model}</span>
         <Badge tone="neutral">{disk.mediaType === "Unknown" ? "Type unknown" : disk.mediaType}</Badge>
         <span className="text-[11px] text-[var(--tel-muted)]">
@@ -90,7 +83,7 @@ const DiskCard: React.FC<{ disk: DiskEntry; health: DriveHealth | undefined }> =
             }
           />
         </div>
-        <div className="min-w-0">
+        <div className="grid min-w-0 grid-cols-1 content-center gap-x-10 sm:grid-cols-2 xl:grid-cols-3">
           <KeyValue label="Capacity" value={fmtBytes(disk.capacityBytes > 0 ? disk.capacityBytes : volumeTotal)} reason="Windows did not report the size of this drive." />
           <KeyValue label="Used (partitions)" value={fmtBytes(disk.usedBytes)} />
           <KeyValue label="Free" value={fmtBytes(disk.freeBytes)} />
@@ -117,7 +110,7 @@ const DiskCard: React.FC<{ disk: DiskEntry; health: DriveHealth | undefined }> =
           ))}
         </div>
       )}
-      <DriveHealthPanel disk={disk} health={health} />
+      <DriveHealthPanel health={health} />
     </div>
   );
 };
@@ -147,7 +140,7 @@ export const DiskSection: React.FC = () => {
       }
     >
       <SubHeading>Activity (all disks)</SubHeading>
-      {t ? (
+      {t && (
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 lg:grid-cols-7">
           <Stat label="Read" value={fmtRate(t.readBytesPerSec)} />
           <Stat label="Write" value={fmtRate(t.writeBytesPerSec)} />
@@ -157,8 +150,6 @@ export const DiskSection: React.FC = () => {
           <Stat label="Read IOPS" value={fmtCount(t.readIops)} />
           <Stat label="Write IOPS" value={fmtCount(t.writeIops)} />
         </div>
-      ) : (
-        <Unavailable compact title="Disk activity unavailable" reason="The Windows PhysicalDisk performance counters could not be read on this PC." />
       )}
 
       {healthError && (
@@ -167,14 +158,10 @@ export const DiskSection: React.FC = () => {
         </p>
       )}
 
-      <div className="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-2">
-        {disk.disks.length === 0 ? (
-          <div className="xl:col-span-2">
-            <Unavailable title="No physical disks found" reason="Windows did not list any physical drives to normal programs." />
-          </div>
-        ) : (
-          disk.disks.map((d) => <DiskCard key={d.number} disk={d} health={health?.find((h) => h.number === d.number)} />)
-        )}
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
+        {disk.disks.map((d) => (
+          <DiskCard key={d.number} disk={d} health={health?.find((h) => h.number === d.number)} />
+        ))}
       </div>
 
       {disk.otherVolumes.length > 0 && (
@@ -194,7 +181,7 @@ export const DiskSection: React.FC = () => {
         </div>
       )}
 
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:[&>*:last-child:nth-child(odd)]:col-span-2">
         <div className="xl:col-span-2">
           <SubHeading>Read and write speed</SubHeading>
           <LineChart
@@ -204,7 +191,7 @@ export const DiskSection: React.FC = () => {
               { key: "disk.write", label: "Write", color: SERIES_COLORS.disk, unit: "rate", dashed: true },
             ]}
             height={160}
-            unavailableText="Disk counters are not available on this PC."
+            stats
             ariaLabel="Disk read and write speed"
           />
         </div>

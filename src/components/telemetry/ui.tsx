@@ -22,7 +22,7 @@ export const SectionCard: React.FC<{
       </div>
       {actions && <div className="shrink-0">{actions}</div>}
     </header>
-    {children}
+    <div className="space-y-4">{children}</div>
   </section>
 );
 
@@ -57,7 +57,7 @@ export const StatusDot: React.FC<{ tone: Tone; label: string }> = ({ tone, label
   />
 );
 
-/** One labelled reading. A null value shows the unavailable text, with the reason on hover. */
+/** One labelled reading. A reading this PC cannot provide (N/A) is left out. */
 export const Stat: React.FC<{
   label: string;
   value: React.ReactNode;
@@ -65,13 +65,13 @@ export const Stat: React.FC<{
   tone?: Tone;
   reason?: string;
 }> = ({ label, value, sub, tone, reason }) => {
-  const unavailable = value === NA;
+  if (value === NA) return null;
   return (
-    <div className="min-w-0" title={unavailable ? reason : undefined}>
+    <div className="min-w-0" title={reason}>
       <div className="text-[11px] text-[var(--tel-muted)] truncate">{label}</div>
       <div
         className="text-sm font-semibold truncate"
-        style={{ color: unavailable ? "var(--tel-muted)" : tone ? TONE_COLOR[tone] : "var(--tel-text)" }}
+        style={{ color: tone ? TONE_COLOR[tone] : "var(--tel-text)" }}
       >
         {value}
       </div>
@@ -81,25 +81,14 @@ export const Stat: React.FC<{
 };
 
 export const KeyValue: React.FC<{ label: string; value: React.ReactNode; reason?: string }> = ({ label, value, reason }) => {
-  const unavailable = value === NA;
+  if (value === NA) return null;
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 text-xs" title={unavailable ? reason : undefined}>
+    <div className="flex items-baseline justify-between gap-3 py-1 text-xs" title={reason}>
       <span className="text-[var(--tel-text-2)]">{label}</span>
-      <span className={`text-right font-medium ${unavailable ? "text-[var(--tel-muted)]" : "text-[var(--tel-text)]"}`}>{value}</span>
+      <span className="text-right font-medium text-[var(--tel-text)]">{value}</span>
     </div>
   );
 };
-
-export const Unavailable: React.FC<{ title: string; reason: string; compact?: boolean }> = ({ title, reason, compact }) => (
-  <div
-    className={`rounded-lg border border-dashed text-center ${compact ? "px-3 py-3" : "px-4 py-6"}`}
-    style={{ borderColor: "var(--tel-border-strong)", background: "var(--tel-elevated)" }}
-    role="status"
-  >
-    <div className="text-xs font-medium text-[var(--tel-text-2)]">{title}</div>
-    <div className="mx-auto mt-1 max-w-md text-[11px] leading-relaxed text-[var(--tel-muted)]">{reason}</div>
-  </div>
-);
 
 export const Segmented = <T extends string>({
   options,
@@ -125,7 +114,7 @@ export const Segmented = <T extends string>({
           className="rounded-md px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors"
           style={{
             background: on ? "var(--tel-accent)" : "transparent",
-            color: on ? "#ffffff" : "var(--tel-text-2)",
+            color: on ? "var(--tel-on-accent)" : "var(--tel-text-2)",
           }}
         >
           {o.label}
@@ -159,7 +148,7 @@ export const TextButton: React.FC<
     className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     style={{
       borderColor: variant === "primary" ? "var(--tel-accent)" : "var(--tel-border-strong)",
-      color: variant === "primary" ? "#ffffff" : "var(--tel-text)",
+      color: variant === "primary" ? "var(--tel-on-accent)" : "var(--tel-text)",
       background: variant === "primary" ? "var(--tel-accent)" : "transparent",
       ...style,
     }}
